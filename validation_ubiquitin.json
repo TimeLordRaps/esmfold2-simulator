@@ -1,0 +1,67 @@
+{
+  "sequence": "MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG",
+  "length": 76,
+  "real_plain": {
+    "radius_of_gyration": 13.839668109460215,
+    "seq_distance_mean": 6.310144494743039,
+    "seq_distance_std": 1.2268201285176685,
+    "distmat_corr_vs_expected": 0.9604654457365495,
+    "energy_start": 10694.976893867539,
+    "energy_end": 7221.40475809373,
+    "steps_run": 305
+  },
+  "real_chain": {
+    "radius_of_gyration": 13.730329399323251,
+    "seq_distance_mean": 4.2836125856593545,
+    "seq_distance_std": 0.32314974630479215,
+    "distmat_corr_vs_expected": 0.939557071870346,
+    "energy_start": 14750.672138648279,
+    "energy_end": 8147.406988417449,
+    "steps_run": 749
+  },
+  "rmsd_vs_saved_mds_minimized": 0.9277090570134198,
+  "torch_trace_gate": {
+    "passed": true,
+    "max_relative_error": 1.9255688170499975e-15,
+    "min_correlation": 0.9999999999999999,
+    "n_probes": 3
+  },
+  "control_shuffled": {
+    "radius_of_gyration": 13.839668109460224,
+    "seq_distance_mean": 17.485470682115373,
+    "seq_distance_std": 6.6283522801630985,
+    "distmat_corr_vs_expected": 0.03336744268359398,
+    "energy_start": 10694.976893867519,
+    "energy_end": 7221.40475809373,
+    "steps_run": 305
+  },
+  "control_random": {
+    "radius_of_gyration": 7.7823322753349125,
+    "seq_distance_mean": 10.244969002988563,
+    "seq_distance_std": 4.12080744873211,
+    "distmat_corr_vs_expected": 0.021737816749286144,
+    "energy_start": 60617.30453755344,
+    "energy_end": 52228.023125498396,
+    "steps_run": 800
+  },
+  "confidence_weighted": {
+    "radius_of_gyration": 13.914820930469693,
+    "seq_distance_mean": 6.253801093811234,
+    "seq_distance_std": 1.2724905047969748,
+    "distmat_corr_vs_expected": 0.9567180078816248,
+    "energy_start": 5786.442180849443,
+    "energy_end": 3887.9982114336385,
+    "steps_run": 549
+  },
+  "plddt_mean": 0.5433544516563416,
+  "mutation": {
+    "residue": 10,
+    "residue_aa": "K",
+    "mean_displacement": 0.10929208034398878,
+    "max_displacement": 0.43296424887878115,
+    "displacement_at_residue": 0.43296424887878115,
+    "distmat_corr_vs_expected": 0.9600392792215469,
+    "seq_distance_mean": 6.304566342988988
+  },
+  "wall_seconds": 20.3
+}

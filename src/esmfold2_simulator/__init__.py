@@ -1,12 +1,64 @@
 """ESMFold2 Simulator: Program-As-Weights extraction from Biohub's ESMFold2.
 
-Status: scaffold. See README.md for the extraction plan. No benchmark
-claims are made until operators are trace-gated and scored on measured
-structures.
+NumPy specification (energy.py) -> exact torch replay behind a fail-closed
+trace gate (torch_energy.py) -> measured-structure scoring (geometry.py),
+with negative controls (controls.py) and an MSA-delta correction that
+transfers the large model's MSA conditioning onto the Fast model's
+single-sequence potential (delta.py). See README.md for status.
 """
 
-from .energy import PairwiseEnergy, minimize_energy, perturb_mutation
+from .controls import confidence_weights, random_potential, shuffled_potential
+from .delta import apply_delta, direct_large_potential, fast_correction, gate_alpha, msa_delta
+from .energy import (
+    PairwiseEnergy,
+    chain_bond_energy,
+    minimize_energy,
+    minimize_fast,
+    minimize_with_chain,
+    mutate_residue_profile,
+    perturb_mutation,
+    perturb_mutation_fast,
+)
+from .geometry import (
+    classical_mds,
+    distance_matrix_correlation,
+    kabsch_align,
+    radius_of_gyration,
+    rmsd,
+    sequential_distances,
+    structure_summary,
+)
 from .operator import DistogramPotential
+from .torch_energy import passes_trace_spec, torch_gradient, verify_torch_replay
 
-__all__ = ["__version__", "DistogramPotential", "PairwiseEnergy", "minimize_energy", "perturb_mutation"]
-__version__ = "0.1.0"
+__all__ = [
+    "__version__",
+    "DistogramPotential",
+    "PairwiseEnergy",
+    "apply_delta",
+    "chain_bond_energy",
+    "classical_mds",
+    "confidence_weights",
+    "direct_large_potential",
+    "distance_matrix_correlation",
+    "fast_correction",
+    "gate_alpha",
+    "kabsch_align",
+    "minimize_energy",
+    "minimize_fast",
+    "minimize_with_chain",
+    "msa_delta",
+    "mutate_residue_profile",
+    "passes_trace_spec",
+    "perturb_mutation",
+    "perturb_mutation_fast",
+    "radius_of_gyration",
+    "random_potential",
+    "rmsd",
+    "sequential_distances",
+    "shuffled_potential",
+    "structure_summary",
+    "torch_gradient",
+    "verify_torch_replay",
+]
+__version__ = "0.2.0"

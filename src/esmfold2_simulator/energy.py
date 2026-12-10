@@ -30,10 +30,14 @@ class PairwiseEnergy:
     -log p_ij(d) with p from softmax over bins (linear interpolation in d
     is NOT used; energy is evaluated by soft assignment to bins, which is
     smooth in d and matches how distogram heads are typically consumed).
+    ``weights``: optional per-pair multipliers, shape (L, L); only the
+    upper triangle enters the total. Used e.g. to downweight pairs whose
+    residues the checkpoint itself reports as low-confidence.
     """
 
     bins: np.ndarray
     logits: np.ndarray
+    weights: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         bins = np.asarray(self.bins, dtype=np.float64)
@@ -44,8 +48,14 @@ class PairwiseEnergy:
             raise ValueError("bins must match the distogram bin count")
         if np.any(np.diff(bins) <= 0):
             raise ValueError("bins must be strictly increasing")
+        weights = None
+        if self.weights is not None:
+            weights = np.asarray(self.weights, dtype=np.float64)
+            if weights.shape != logits.shape[:2]:
+                raise ValueError("weights must have shape (L, L)")
         object.__setattr__(self, "bins", bins)
         object.__setattr__(self, "logits", logits)
+        object.__setattr__(self, "weights", weights)
 
     @property
     def length(self) -> int:
@@ -62,13 +72,28 @@ class PairwiseEnergy:
         d = np.linalg.norm(coords[:, None, :] - coords[None, :, :], axis=-1)
         return self._energy_at_distances(d)
 
+    def _interp(self, d: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Segment index, clamped fraction, and per-segment slope of -logp."""
+        bins = self.bins
+        logp = self._log_probs()
+        idx = np.clip(np.searchsorted(bins, d) - 1, 0, len(bins) - 2)
+        lo = bins[idx]
+        hi = bins[idx + 1]
+        frac = np.clip((d - lo) / np.maximum(hi - lo, 1e-12), 0.0, 1.0)
+        e_lo = -np.take_along_axis(logp, idx[..., None], axis=-1)[..., 0]
+        e_hi = -np.take_along_axis(logp, (idx + 1)[..., None], axis=-1)[..., 0]
+        slope = (e_hi - e_lo) / np.maximum(hi - lo, 1e-12)
+        # Outside [bins[0], bins[-1]] the clamped fraction makes the energy
+        # constant in d, so the slope there is zero, not the segment slope.
+        slope = np.where((d >= bins[0]) & (d <= bins[-1]), slope, 0.0)
+        return idx, frac, slope
+
     def _energy_at_distances(self, d: np.ndarray) -> np.ndarray:
         # Soft assignment: energy(d) = -sum_b w_b(d) * logp_b, w from a
         # triangular kernel on bin centers (partition of unity on [b0, b_last],
         # clamped outside). Smooth, exact at bin centers.
         bins = self.bins
         logp = self._log_probs()
-        # weights via linear interpolation basis
         idx = np.clip(np.searchsorted(bins, d) - 1, 0, len(bins) - 2)
         lo = bins[idx]
         hi = bins[idx + 1]
@@ -77,10 +102,37 @@ class PairwiseEnergy:
         e_hi = -np.take_along_axis(logp, (idx + 1)[..., None], axis=-1)[..., 0]
         return (1.0 - frac) * e_lo + frac * e_hi
 
+    def _pair_weights(self) -> np.ndarray:
+        if self.weights is None:
+            return np.ones((self.length, self.length))
+        return self.weights
+
     def total_energy(self, coords: np.ndarray) -> float:
-        e = self.pair_energy(coords)
+        e = self.pair_energy(coords) * self._pair_weights()
         iu = np.triu_indices(self.length, k=1)
         return float(e[iu].sum())
+
+    def analytic_gradient(self, coords: np.ndarray) -> np.ndarray:
+        """Exact gradient of the piecewise-linear energy (upper triangle).
+
+        Within a bin segment the energy is linear in d_ij with slope
+        ``(e_hi - e_lo) / (b_hi - b_lo)``; outside the bin range the clamped
+        fraction makes the slope zero. Chain rule through d_ij gives the
+        coordinate gradient in one vectorized pass.
+        """
+        coords = np.asarray(coords, dtype=np.float64)
+        diff = coords[:, None, :] - coords[None, :, :]
+        d = np.linalg.norm(diff, axis=-1)
+        _, _, slope = self._interp(d)
+        slope = slope * self._pair_weights()
+        iu = np.triu_indices(self.length, k=1)
+        s = np.zeros_like(slope)
+        s[iu] = slope[iu]
+        s = s + s.T
+        safe_d = np.maximum(d, 1e-12)
+        coeff = s / safe_d
+        grad = np.einsum("ij,ijk->ik", coeff, diff)
+        return grad
 
     def gradient(self, coords: np.ndarray, eps: float = 1e-5) -> np.ndarray:
         """Numerical gradient (central differences) -- specification only."""
@@ -111,6 +163,76 @@ def minimize_energy(
         g = energy.gradient(coords)
         coords = coords - lr * g
         trace.append(energy.total_energy(coords))
+    return coords, trace
+
+
+def chain_bond_gradient(
+    coords: np.ndarray, target: float = 3.8, weight: float = 10.0
+) -> np.ndarray:
+    """Analytic gradient of :func:`chain_bond_energy`."""
+    coords = np.asarray(coords, dtype=np.float64)
+    grad = np.zeros_like(coords)
+    if coords.shape[0] < 2:
+        return grad
+    diff = coords[1:] - coords[:-1]
+    d = np.maximum(np.linalg.norm(diff, axis=-1), 1e-12)
+    coeff = 2.0 * weight * (d - target) / d
+    contrib = coeff[:, None] * diff
+    grad[1:] += contrib
+    grad[:-1] -= contrib
+    return grad
+
+
+def minimize_fast(
+    energy: PairwiseEnergy,
+    coords0: np.ndarray,
+    steps: int = 500,
+    lr: float = 0.05,
+    chain_weight: float = 0.0,
+    chain_target: float = 3.8,
+    optimizer: str = "adam",
+    tol: float = 1e-7,
+) -> tuple[np.ndarray, list[float]]:
+    """Minimize with the analytic gradient (Adam or plain GD).
+
+    ``chain_weight > 0`` adds the harmonic chain-bond term. Returns
+    (coords, total-energy trace) with the trace including the chain term
+    when enabled. Stops early when the relative energy change per step
+    falls below ``tol``.
+    """
+    if optimizer not in ("adam", "gd"):
+        raise ValueError(f"unknown optimizer {optimizer!r}")
+    coords = np.asarray(coords0, dtype=np.float64).copy()
+
+    def total(c: np.ndarray) -> float:
+        e = energy.total_energy(c)
+        if chain_weight > 0:
+            e += chain_bond_energy(c, chain_target, chain_weight)
+        return e
+
+    def grad(c: np.ndarray) -> np.ndarray:
+        g = energy.analytic_gradient(c)
+        if chain_weight > 0:
+            g = g + chain_bond_gradient(c, chain_target, chain_weight)
+        return g
+
+    trace = [total(coords)]
+    m = np.zeros_like(coords)
+    v = np.zeros_like(coords)
+    b1, b2, eps = 0.9, 0.999, 1e-8
+    for step in range(1, steps + 1):
+        g = grad(coords)
+        if optimizer == "adam":
+            m = b1 * m + (1 - b1) * g
+            v = b2 * v + (1 - b2) * g * g
+            m_hat = m / (1 - b1**step)
+            v_hat = v / (1 - b2**step)
+            coords = coords - lr * m_hat / (np.sqrt(v_hat) + eps)
+        else:
+            coords = coords - lr * g
+        trace.append(total(coords))
+        if tol > 0 and abs(trace[-2] - trace[-1]) <= tol * max(1.0, abs(trace[-2])):
+            break
     return coords, trace
 
 
@@ -175,3 +297,44 @@ def perturb_mutation(
     coords_mut, _ = minimize_energy(energy_mut, coords_wt, steps=steps, lr=lr)
     disp = np.linalg.norm(coords_mut - coords_wt, axis=-1)
     return coords_mut, disp
+
+
+def perturb_mutation_fast(
+    energy_mut: PairwiseEnergy,
+    coords_wt: np.ndarray,
+    steps: int = 500,
+    lr: float = 0.05,
+    chain_weight: float = 0.0,
+    chain_target: float = 3.8,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Mutation response with the analytic-gradient minimizer.
+
+    Returns (mutant_coords, per-residue displacement vs ``coords_wt``).
+    """
+    coords_mut, _ = minimize_fast(
+        energy_mut, coords_wt, steps=steps, lr=lr,
+        chain_weight=chain_weight, chain_target=chain_target,
+    )
+    disp = np.linalg.norm(coords_mut - coords_wt, axis=-1)
+    return coords_mut, disp
+
+
+def mutate_residue_profile(
+    energy: PairwiseEnergy, residue: int, new_logits_row: np.ndarray
+) -> PairwiseEnergy:
+    """Return a copy of ``energy`` with one residue's pair profile replaced.
+
+    ``new_logits_row`` has shape (L, n_bins): the mutant distogram profile
+    of ``residue`` against every partner. The replacement is symmetrized
+    (row and column), mirroring how a real re-extraction would change both.
+    This is the CPU-only stand-in for re-running the checkpoint on a mutant
+    sequence: it exercises the perturbation machinery without a GPU.
+    """
+    logits = energy.logits.copy()
+    row = np.asarray(new_logits_row, dtype=np.float64)
+    if row.shape != (energy.length, len(energy.bins)):
+        raise ValueError("new_logits_row must have shape (L, n_bins)")
+    logits[residue, :, :] = row
+    logits[:, residue, :] = row
+    weights = None if energy.weights is None else energy.weights.copy()
+    return PairwiseEnergy(energy.bins, logits, weights)
