@@ -29,8 +29,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sequence", default=UBIQUITIN)
     parser.add_argument("--out", default="potential_ubiquitin.npz")
-    parser.add_argument("--num-loops", type=int, default=3)
-    parser.add_argument("--num-sampling-steps", type=int, default=50)
+    parser.add_argument("--num-loops", type=int, default=1)
+    parser.add_argument("--num-sampling-steps", type=int, default=5)
     args = parser.parse_args()
 
     import torch
@@ -38,7 +38,7 @@ def main() -> None:
 
     if not torch.cuda.is_available():
         raise SystemExit("CUDA required for the ESMFold2 forward pass")
-    model = EsmFold2Model.from_pretrained(MODEL_ID, device_map="auto").eval()
+    model = EsmFold2Model.from_pretrained(MODEL_ID).eval().to("cuda")
     with torch.no_grad():
         output = model.infer_protein(
             args.sequence,
@@ -48,11 +48,17 @@ def main() -> None:
     print(f"pLDDT mean: {float(output['plddt'].mean()):.3f}, pTM: {float(output['ptm'].mean()):.3f}")
     print(f"output keys: {sorted(output.keys())}")
 
+    def to_np(v):
+        return v.detach().cpu().numpy() if hasattr(v, "detach") else np.asarray(v)
+
     arrays = {
-        "plddt": output["plddt"].detach().cpu().numpy(),
-        "ptm": np.asarray(output["ptm"]),
+        "plddt": to_np(output["plddt"]),
+        "ptm": to_np(output["ptm"]),
         "sequence": np.asarray(args.sequence),
     }
+    for extra in ("pae", "iptm", "sample_atom_coords"):
+        if extra in output:
+            arrays[extra] = to_np(output[extra])
     dist_key = None
     for key in ("distogram_logits", "distogram", "logits"):
         if key in output:
