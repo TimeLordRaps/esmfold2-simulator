@@ -28,13 +28,14 @@ Candidate extracted objects, in order of increasing ambition:
 
 ## Status
 
-**Scaffold — no results claimed yet.** This repository currently contains:
+**Specification stage — no results claimed yet.** This repository currently contains:
 
-- The extraction plan and operator definitions (`src/esmfold2_simulator/operator.py` stub).
-- A probe script that loads ESMFold2.1-Fast-Cutoff2025, runs ubiquitin (PDB 1UBQ), and dumps the distogram/confidence outputs for operator extraction (`scripts/probe_esmfold2.py`).
-- The exact-compilation machinery is reused by design from CellSim (`virtual_cell.py` contract: `ReferenceCell` → compiled block → trace gate); a vendored copy will land with the first operator.
+- The NumPy specification of the energy-landscape simulator (`src/esmfold2_simulator/energy.py`): pairwise energy from distogram logits, gradient minimization to a local minimum, and mutation perturbation as re-minimization under a changed potential. Unit-tested on synthetic potentials.
+- The distogram-potential contract (`operator.py`).
+- Probe/extraction scripts that load ESMFold2.1-Fast-Cutoff2025, run ubiquitin (PDB 1UBQ), and dump distogram/confidence outputs (`scripts/probe_esmfold2.py`, `scripts/extract_potential.py`).
+- The exact-compilation machinery will be reused by design from CellSim (`virtual_cell.py` contract: `ReferenceCell` → compiled block → trace gate); a vendored copy will land with the first compiled operator.
 
-Nothing here has been benchmarked. Any future claims will follow the CellSim discipline: target-excluded-style controls (shuffled residues, random potentials), paired CIs, and explicit contamination discussion (the Cutoff2025 variant's June 2025 PDB cutoff makes post-cutoff structures a clean held-out test set — a genuine advantage over the CellGemma setting).
+Nothing here has been benchmarked against measured structures. Any future claims will follow the CellSim discipline: controls (shuffled residues, random potentials), paired CIs, and explicit contamination discussion (the Cutoff2025 variant's June 2025 PDB cutoff makes post-cutoff structures a clean held-out test set — a genuine advantage over the CellGemma setting).
 
 ## Relationship to CellSim
 

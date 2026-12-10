@@ -5,5 +5,8 @@ claims are made until operators are trace-gated and scored on measured
 structures.
 """
 
-__all__ = ["__version__"]
+from .energy import PairwiseEnergy, minimize_energy, perturb_mutation
+from .operator import DistogramPotential
+
+__all__ = ["__version__", "DistogramPotential", "PairwiseEnergy", "minimize_energy", "perturb_mutation"]
 __version__ = "0.1.0"
