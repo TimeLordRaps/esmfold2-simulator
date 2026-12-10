@@ -40,6 +40,20 @@ def _distogram(output: dict) -> np.ndarray:
     raise KeyError(f"no distogram key in output; keys={sorted(output.keys())}")
 
 
+def _bins_from_model(model) -> np.ndarray:
+    """Distance-bin centers from the model config (required by validate_delta.py)."""
+    cfg = getattr(model, "config", None)
+    for attr in ("distogram_bins", "distance_bins", "bins"):
+        value = getattr(cfg, attr, None)
+        if value is not None:
+            return np.asarray(value, dtype=np.float64)
+    # Fallback: uniform bins over the checkpoint's documented range.
+    # validate_delta.py checks Fast/large bin agreement before any delta
+    # arithmetic, so a wrong fallback fails loudly rather than silently.
+    print("WARNING: no distogram bins found in model config; using uniform fallback")
+    return np.linspace(2.0, 22.0, 64)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sequence", default=UBIQUITIN)
@@ -64,6 +78,7 @@ def main() -> None:
             num_sampling_steps=args.num_sampling_steps,
         )
     arrays["logits_fast"] = _distogram(out_fast)
+    arrays["bins"] = _bins_from_model(fast)
     arrays["plddt_fast"] = out_fast["plddt"].detach().cpu().numpy()
     del fast
     torch.cuda.empty_cache()

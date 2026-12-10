@@ -7,6 +7,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-10b981.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![Base model](https://img.shields.io/badge/Base%20model-biohub%2FESMFold2.1--Fast--Cutoff2025-2563eb)](https://huggingface.co/biohub/ESMFold2.1-Fast-Cutoff2025)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TimeLordRaps/esmfold2-simulator/blob/main/examples/esmfold2_simulator_colab.ipynb)
 
 </div>
 
@@ -69,6 +70,8 @@ python scripts/validate_delta.py --potentials delta_potentials.npz --msa-depth N
 ```
 
 Requires a CUDA GPU for the ESMFold2 forward passes. CPU-only paths (operator math, trace gates, validation) run anywhere.
+
+**Colab:** [`examples/esmfold2_simulator_colab.ipynb`](examples/esmfold2_simulator_colab.ipynb) runs the full pipeline on a GPU runtime (A100/H100 recommended for the large model + MSA): extraction of the Fast/large-single/large-MSA potentials, fail-closed trace gate, CPU scoring of every delta arm (α sweep), controls, and a downloadable results JSON. Set `SEQUENCE`/`MSA_PATH` in section 1; pick a hard target (low Fast pLDDT, deep MSA) for the decisive delta run.
 
 ## License
 
