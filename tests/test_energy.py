@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from esmfold2_simulator.energy import PairwiseEnergy, minimize_energy, perturb_mutation
+from esmfold2_simulator.energy import PairwiseEnergy, chain_bond_energy, minimize_energy, minimize_with_chain, perturb_mutation
 
 
 def _synthetic_potential(length: int, seed: int = 0) -> PairwiseEnergy:
@@ -46,3 +46,18 @@ def test_identical_potential_zero_displacement() -> None:
     _, disp = perturb_mutation(wt, wt, coords_wt, steps=5, lr=0.02)
     # Same potential, starting at its minimum: displacement ~ 0.
     assert disp.max() < 0.5
+
+
+def test_chain_bond_penalty_zero_at_target() -> None:
+    coords = np.array([[0.0, 0, 0], [3.8, 0, 0], [7.6, 0, 0]])
+    assert chain_bond_energy(coords) == 0.0
+
+
+def test_minimize_with_chain_preserves_bonds() -> None:
+    pot = _synthetic_potential(8)
+    rng = np.random.default_rng(1)
+    coords0 = rng.normal(scale=5.0, size=(8, 3))
+    coords, trace = minimize_with_chain(pot, coords0, steps=30, lr=0.02)
+    d = np.linalg.norm(coords[1:] - coords[:-1], axis=-1)
+    assert float(np.mean(np.abs(d - 3.8))) < 2.0
+    assert trace[-1] < trace[0]

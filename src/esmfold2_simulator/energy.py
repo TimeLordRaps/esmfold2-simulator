@@ -114,6 +114,50 @@ def minimize_energy(
     return coords, trace
 
 
+def chain_bond_energy(coords: np.ndarray, target: float = 3.8, weight: float = 10.0) -> float:
+    """Harmonic penalty on sequential Cα–Cα distances (virtual bond ~3.8 Å).
+
+    The distogram potential alone does not enforce chain connectivity under
+    naive minimization (random-init seq distances drift to ~20 Å). This term
+    is the standard fix: E_chain = weight * sum_i (d_{i,i+1} - target)^2.
+    """
+    coords = np.asarray(coords, dtype=np.float64)
+    d = np.linalg.norm(coords[1:] - coords[:-1], axis=-1)
+    return float(weight * np.sum((d - target) ** 2))
+
+
+def minimize_with_chain(
+    energy: PairwiseEnergy,
+    coords0: np.ndarray,
+    steps: int = 200,
+    lr: float = 0.02,
+    chain_weight: float = 10.0,
+    chain_target: float = 3.8,
+) -> tuple[np.ndarray, list[float]]:
+    """Minimize distogram energy + chain-bond penalty (numerical gradient)."""
+    coords = np.asarray(coords0, dtype=np.float64).copy()
+
+    def total(c):
+        return energy.total_energy(c) + chain_bond_energy(c, chain_target, chain_weight)
+
+    trace = [total(coords)]
+    eps = 1e-5
+    for _ in range(steps):
+        grad = np.zeros_like(coords)
+        for a in range(coords.shape[0]):
+            for cidx in range(3):
+                orig = coords[a, cidx]
+                coords[a, cidx] = orig + eps
+                e_plus = total(coords)
+                coords[a, cidx] = orig - eps
+                e_minus = total(coords)
+                coords[a, cidx] = orig
+                grad[a, cidx] = (e_plus - e_minus) / (2 * eps)
+        coords = coords - lr * grad
+        trace.append(total(coords))
+    return coords, trace
+
+
 def perturb_mutation(
     energy_wt: PairwiseEnergy,
     energy_mut: PairwiseEnergy,
