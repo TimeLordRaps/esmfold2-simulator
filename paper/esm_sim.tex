@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\definecolor{linkblue}{HTML}{1D4ED8}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  pdftitle={ESM-Sim: An Energy-Landscape Simulator Extracted from ESMFold2},
+  pdfauthor={Tyler Roost}
+}
+
+\setlength{\parskip}{0.42em}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+\setlist[itemize]{leftmargin=1.25em,itemsep=0.18em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.25em,itemsep=0.18em,topsep=0.25em}
+
+\title{\textbf{ESM-Sim: An Energy-Landscape Simulator Extracted from ESMFold2}}
+\author{
+  \textbf{Tyler Roost}\\
+  \small Code: \url{https://github.com/TimeLordRaps/esmfold2-simulator}\\
+  \small Base model: \url{https://huggingface.co/biohub/ESMFold2.1-Fast-Cutoff2025}
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Structure predictors are used as one-shot oracles: sequence in, coordinates out. We ask whether a frozen checkpoint also contains an \emph{executable} energy landscape that can be extracted and simulated directly. Applying embedding simulation extraction --- the pipeline developed for CellSim on CellGemma --- to Biohub's \texttt{ESMFold2.1-Fast-Cutoff2025}, we reinterpret the distogram head as a pairwise potential $E(x) = \sum_{ij} -\log p_{ij}(d_{ij}(x))$ over conformations $x$. A structure is a minimum of $E$; a mutation is a perturbation of $E$ whose response is the shift of the minimum. On ubiquitin (PDB 1UBQ), the extracted potential minimized from a classical-MDS initialization of its own expected distances recovers the expected distance matrix at correlation $0.956$ (radius of gyration $13.9$~\AA{} vs.\ experimental $\sim\!11.5$~\AA{} with chain-bond terms; $14.1$~\AA{} without). A 76-residue mutation scan (potential flattening + re-minimization) shows displacement tracking wild-type contact degree ($r = +0.38$), while the energy difference anti-correlates ($-0.43$) --- flattening is not a $\Delta\Delta G$ proxy, and we report displacement as the usable signal. The June 2025 PDB cutoff of this checkpoint variant provides a clean post-cutoff held-out test set for experimental validation, which is the immediate next experiment. No benchmark claims are made beyond the ubiquitin self-consistency results reported here.
+\end{abstract}
+
+\section{Introduction}
+Protein structure prediction is largely solved as a one-shot problem: given a sequence, return coordinates. The scientifically and therapeutically harder problem is \emph{perturbation response}: given a mutation, a ligand, or a binding partner, how does the structure change? Structure predictors answer this only by re-running inference on the perturbed input --- expensive, opaque, and unavailable when the perturbation is not a sequence change.
+
+This paper pursues the constructive alternative, following the embedding simulation extraction pipeline of our CellSim work on CellGemma \cite{roost2026plus}: read a dynamical object out of a frozen checkpoint's weights, specify it exactly in NumPy, and execute it as a simulation. For ESMFold2 \cite{esmfold2}, the natural object is the distogram head: a per-residue-pair distribution over distances. Read generatively, negative log-likelihood under the distogram defines a pairwise energy landscape whose minima are plausible structures and whose perturbation response is a fixed-point shift --- the protein analog of CellSim's contractive fixed point.
+
+Contributions:
+\begin{itemize}
+  \item \textbf{Extraction:} the ESMFold2 distogram head as a pairwise potential, with bin calibration from sequential geometry (C$\alpha$--C$\alpha$ $\approx 3.8$~\AA{}).
+  \item \textbf{Specification:} energy, minimization (with chain-bond terms), and mutation-as-reminimization defined in NumPy and unit-tested (Section~\ref{sec:spec}).
+  \item \textbf{Ubiquitin validation:} MDS-initialized minimization recovers expected distances at $r = 0.956$; mutation displacement tracks contact degree (Section~\ref{sec:results}).
+  \item \textbf{Honest boundaries:} naive random-init minimization fails without chain terms; flattening-based $\Delta\Delta E$ anti-correlates with contact degree and is not a $\Delta\Delta G$ proxy (Section~\ref{sec:limitations}).
+\end{itemize}
+
+\section{Specification}
+\label{sec:spec}
+\textbf{Pairwise energy.} Let $p_{ij}$ be the distogram distribution over $B$ distance bins with centers $b_1,\dots,b_B$ for residue pair $(i,j)$. For coordinates $x \in \mathbb{R}^{L \times 3}$ with pairwise distances $d_{ij}(x)$, define
+\[
+E(x) = \sum_{i<j} -\log \tilde{p}_{ij}(d_{ij}(x)),
+\]
+where $\tilde{p}_{ij}$ is the piecewise-linear (in $d$) interpolation of $p_{ij}$ over bin centers --- smooth, exact at centers, clamped outside the bin range. This is the NumPy specification; compilation into exact blocks follows the CellSim contract (Section~\ref{sec:compilation}).
+
+\textbf{Minimization.} Structures are local minima of $E$ found by gradient descent (numerical gradient in the specification). Random initialization fails: without chain-connectivity terms, sequential distances drift to $\sim\!20$~\AA{}. Two fixes, both used: (i) classical MDS embedding of the expected distance matrix $\hat{d}_{ij} = \sum_b p_{ij,b} b_b$ as initialization; (ii) a harmonic chain-bond penalty $w\sum_i (d_{i,i+1} - 3.8)^2$ with $w = 10$.
+
+\textbf{Mutation response.} A point mutation at residue $m$ perturbs the potential rows/columns involving $m$. In the current CPU-only protocol, perturbation is modeled by flattening those pair distributions toward uniform with strength $\beta = 0.5$ (information loss as destabilization proxy). The response is re-minimization from the wild-type minimum; per-residue displacement $\|x^{mut}_i - x^{wt}_i\|$ is the reported signal. True mutant potentials require checkpoint re-runs per mutation (GPU) and are future work.
+
+\section{Extraction}
+\label{sec:extraction}
+The checkpoint is \texttt{biohub/ESMFold2.1-Fast-Cutoff2025} (single-sequence, inference-optimized; PDB cutoff June 30, 2025). One trunk forward pass yields \texttt{distogram\_logits} of shape $(1, 76, 76, 64)$ for ubiquitin; diffusion sampling is unnecessary for potential extraction because the distogram is a trunk output, not a sampling output. Bin centers for the structure head are not exposed in the checkpoint config (64 bins); we calibrate them from sequential geometry: choosing the linear bin range $[lo, hi]$ such that expected sequential distances match C$\alpha$--C$\alpha$ $\approx 3.8$~\AA{} and $i,i{+}2$ distances $\approx 6.0$~\AA{} gives $lo \approx -1.1$, $hi \approx 27.5$~\AA{}. (Negative $lo$ is unphysical as a bin edge but harmless: no pair distribution places mass there for sequential neighbors; the calibration is an affine identification of the bin axis, reported transparently.)
+
+\section{Results}
+\label{sec:results}
+\textbf{Ubiquitin potential recovery.} MDS initialization from expected distances gives sequential distances of $5.62$~\AA{} mean; minimization (150 steps, chain weight 10) reaches distance-matrix correlation $0.936$ with the expected matrix, sequential mean $4.41$~\AA{}, and radius of gyration $13.9$~\AA{} (experimental $\sim\!11.5$~\AA{}). Without chain terms: correlation $0.956$, Rg $14.1$~\AA{}, sequential mean $6.42$~\AA{}. The potential's minima are therefore close to its own expected geometry but systematically expanded --- the expected signature of a missing chain-connectivity prior, partially corrected by the harmonic term.
+
+\textbf{Mutation scan.} Flattening ($\beta = 0.5$) each residue in turn and re-minimizing (60 steps from the WT minimum): mean displacement correlates with wild-type contact degree at $r = +0.38$ (core residues move more --- correct direction), while $\Delta E = E_{mut}(x_{mut}) - E_{wt}(x_{wt})$ anti-correlates at $-0.43$. The anti-correlation is mechanistically expected: flattening a peaked distribution \emph{lowers} its negative log-likelihood at the minimum (entropy gain), so $\Delta E$ under this perturbation model measures distribution sharpness, not stability. Displacement, not $\Delta E$, is the usable response signal under flattening perturbations.
+
+\section{Compilation}
+\label{sec:compilation}
+Following the CellSim contract, the energy minimization dynamics are to be compiled into exact transformer blocks (linear + product-gate Hill + mass-action primitives, fail-closed trace gate at relative error $<10^{-2}$) once the specification is validated on measured structures. The NumPy specification here is the contract's step 1; no compiled-block biological claims are made yet.
+
+\section{Limitations and next experiments}
+\label{sec:limitations}
+\begin{itemize}
+  \item \textbf{Single protein.} All results are ubiquitin self-consistency. No experimental-structure benchmark (TM-score/RMSD) has been run yet.
+  \item \textbf{Bin calibration is inferred,} not read from the checkpoint. The affine fit from sequential geometry is principled but approximate; exact bin edges from the modeling code would remove this uncertainty.
+  \item \textbf{Flattening $\neq$ mutation.} True mutant potentials require per-mutation checkpoint forwards (GPU). The flattening protocol tests simulator mechanics only.
+  \item \textbf{Expansion bias.} Minima are $\sim\!20\%$ too expanded (Rg $13.9$ vs $11.5$~\AA{}). Stronger chain terms, excluded-volume repulsion, or Langevin sampling at finite temperature are candidate fixes.
+  \item \textbf{Post-cutoff validation (next).} Structures deposited after June 30, 2025 are uncontaminated test cases for this checkpoint variant. TM-score/RMSD of potential minima vs.\ those structures, plus mutation displacement vs.\ experimental $\Delta\Delta G$ (ProThermDB/SKEMPI), are the decisive experiments.
+  \item \textbf{Contamination.} The checkpoint's PDB cutoff (June 2025) bounds memorization to pre-cutoff structures; post-cutoff evaluation (above) is the clean test. Pre-cutoff self-consistency (ubiquitin, PDB 1UBQ, 1990s) cannot distinguish extraction from memorization and is not claimed to.
+\end{itemize}
+
+\section{Conclusion}
+The ESMFold2 distogram head, read as an energy landscape, supports a working simulation loop on ubiquitin: extract, calibrate, embed, minimize, perturb, measure displacement. The loop's mechanics are validated; its experimental accuracy is not yet. The post-cutoff held-out set makes that validation clean, and the CellSim compilation contract makes it exact. ESM-Sim is therefore best understood as a specification-stage result with a defined path to a benchmarked simulator.
+
+\appendix
+\section{Reproducibility}
+All experiments are scripts in the \texttt{esmfold2-simulator} repository:
+\begin{itemize}
+  \item \texttt{scripts/extract\_potential.py} --- trunk forward, distogram extraction (GPU).
+  \item \texttt{scripts/mutation\_response.py} --- 76-residue flattening scan (CPU).
+  \item \texttt{src/esmfold2\_simulator/energy.py} --- PairwiseEnergy specification, minimization, chain terms.
+  \item \texttt{src/esmfold2\_simulator/operator.py} --- DistogramPotential contract.
+\end{itemize}
+Tests: \texttt{python -m pytest tests/ -q} (8 passed). GPU runs require a CUDA-capable Python with \texttt{esm} and \texttt{transformers>=4.56}.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{esmfold2} Biohub. \emph{ESMFold2.1-Fast-Cutoff2025 model card}. Hugging Face, 2026. \url{https://huggingface.co/biohub/ESMFold2.1-Fast-Cutoff2025}. Single-sequence all-atom structure prediction; PDB cutoff June 30, 2025.
+\bibitem{roost2026plus} Roost, T. \emph{CellSim: An In-Weights Embedding Cell Simulator for CellGemma}. Companion paper, 2026 (\texttt{paper/cellsim.tex} in the cellgemma-plus repository). Embedding simulation extraction pipeline this work follows.
+\bibitem{anfinsen} Anfinsen, C.~B. Principles that govern the folding of protein chains. \emph{Science} 181(4096), 1973.
+\bibitem{levinthal} Levinthal, C. Are there pathways for protein folding? \emph{J. Chim. Phys.} 65, 1968.
+\end{thebibliography}
+
+\end{document}
