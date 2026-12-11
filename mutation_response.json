@@ -1,0 +1,615 @@
+{
+  "corr_degree_vs_displacement": 0.3835,
+  "corr_degree_vs_ddE": -0.4276,
+  "note": "Self-consistency test: core residues (high contact degree) should show larger displacement/ddE under potential flattening. NOT an experimental \u0394\u0394G benchmark (needs mutant potentials from checkpoint).",
+  "per_residue": [
+    {
+      "residue": 1,
+      "aa": "M",
+      "contact_degree": 5,
+      "mean_displacement": 0.121,
+      "max_displacement": 0.539,
+      "ddE": 31.16
+    },
+    {
+      "residue": 2,
+      "aa": "Q",
+      "contact_degree": 7,
+      "mean_displacement": 0.16,
+      "max_displacement": 0.47,
+      "ddE": 8.57
+    },
+    {
+      "residue": 3,
+      "aa": "I",
+      "contact_degree": 9,
+      "mean_displacement": 0.13,
+      "max_displacement": 0.573,
+      "ddE": -16.93
+    },
+    {
+      "residue": 4,
+      "aa": "F",
+      "contact_degree": 7,
+      "mean_displacement": 0.148,
+      "max_displacement": 0.767,
+      "ddE": 15.59
+    },
+    {
+      "residue": 5,
+      "aa": "V",
+      "contact_degree": 8,
+      "mean_displacement": 0.154,
+      "max_displacement": 0.503,
+      "ddE": -22.45
+    },
+    {
+      "residue": 6,
+      "aa": "K",
+      "contact_degree": 6,
+      "mean_displacement": 0.138,
+      "max_displacement": 0.514,
+      "ddE": 23.18
+    },
+    {
+      "residue": 7,
+      "aa": "T",
+      "contact_degree": 7,
+      "mean_displacement": 0.131,
+      "max_displacement": 0.467,
+      "ddE": 12.76
+    },
+    {
+      "residue": 8,
+      "aa": "L",
+      "contact_degree": 1,
+      "mean_displacement": 0.123,
+      "max_displacement": 0.366,
+      "ddE": 29.76
+    },
+    {
+      "residue": 9,
+      "aa": "T",
+      "contact_degree": 2,
+      "mean_displacement": 0.131,
+      "max_displacement": 0.333,
+      "ddE": 47.22
+    },
+    {
+      "residue": 10,
+      "aa": "G",
+      "contact_degree": 4,
+      "mean_displacement": 0.136,
+      "max_displacement": 0.432,
+      "ddE": 33.41
+    },
+    {
+      "residue": 11,
+      "aa": "K",
+      "contact_degree": 4,
+      "mean_displacement": 0.122,
+      "max_displacement": 0.52,
+      "ddE": 27.26
+    },
+    {
+      "residue": 12,
+      "aa": "T",
+      "contact_degree": 3,
+      "mean_displacement": 0.138,
+      "max_displacement": 0.512,
+      "ddE": 16.73
+    },
+    {
+      "residue": 13,
+      "aa": "I",
+      "contact_degree": 5,
+      "mean_displacement": 0.151,
+      "max_displacement": 0.492,
+      "ddE": 57.5
+    },
+    {
+      "residue": 14,
+      "aa": "T",
+      "contact_degree": 3,
+      "mean_displacement": 0.146,
+      "max_displacement": 0.633,
+      "ddE": 4.94
+    },
+    {
+      "residue": 15,
+      "aa": "L",
+      "contact_degree": 5,
+      "mean_displacement": 0.172,
+      "max_displacement": 0.751,
+      "ddE": -16.87
+    },
+    {
+      "residue": 16,
+      "aa": "E",
+      "contact_degree": 3,
+      "mean_displacement": 0.154,
+      "max_displacement": 0.691,
+      "ddE": -18.19
+    },
+    {
+      "residue": 17,
+      "aa": "V",
+      "contact_degree": 6,
+      "mean_displacement": 0.146,
+      "max_displacement": 0.433,
+      "ddE": -3.65
+    },
+    {
+      "residue": 18,
+      "aa": "E",
+      "contact_degree": 3,
+      "mean_displacement": 0.118,
+      "max_displacement": 0.548,
+      "ddE": 24.96
+    },
+    {
+      "residue": 19,
+      "aa": "P",
+      "contact_degree": 4,
+      "mean_displacement": 0.136,
+      "max_displacement": 0.67,
+      "ddE": 1.4
+    },
+    {
+      "residue": 20,
+      "aa": "S",
+      "contact_degree": 4,
+      "mean_displacement": 0.119,
+      "max_displacement": 0.428,
+      "ddE": 32.84
+    },
+    {
+      "residue": 21,
+      "aa": "D",
+      "contact_degree": 6,
+      "mean_displacement": 0.144,
+      "max_displacement": 0.713,
+      "ddE": 13.43
+    },
+    {
+      "residue": 22,
+      "aa": "T",
+      "contact_degree": 7,
+      "mean_displacement": 0.141,
+      "max_displacement": 0.383,
+      "ddE": 34.5
+    },
+    {
+      "residue": 23,
+      "aa": "I",
+      "contact_degree": 8,
+      "mean_displacement": 0.168,
+      "max_displacement": 0.691,
+      "ddE": -0.72
+    },
+    {
+      "residue": 24,
+      "aa": "E",
+      "contact_degree": 6,
+      "mean_displacement": 0.143,
+      "max_displacement": 0.646,
+      "ddE": 40.15
+    },
+    {
+      "residue": 25,
+      "aa": "N",
+      "contact_degree": 5,
+      "mean_displacement": 0.131,
+      "max_displacement": 0.697,
+      "ddE": 42.68
+    },
+    {
+      "residue": 26,
+      "aa": "V",
+      "contact_degree": 6,
+      "mean_displacement": 0.161,
+      "max_displacement": 0.419,
+      "ddE": -23.92
+    },
+    {
+      "residue": 27,
+      "aa": "K",
+      "contact_degree": 5,
+      "mean_displacement": 0.163,
+      "max_displacement": 1.021,
+      "ddE": -22.48
+    },
+    {
+      "residue": 28,
+      "aa": "A",
+      "contact_degree": 6,
+      "mean_displacement": 0.143,
+      "max_displacement": 0.468,
+      "ddE": 1.35
+    },
+    {
+      "residue": 29,
+      "aa": "K",
+      "contact_degree": 5,
+      "mean_displacement": 0.153,
+      "max_displacement": 0.767,
+      "ddE": 48.04
+    },
+    {
+      "residue": 30,
+      "aa": "I",
+      "contact_degree": 7,
+      "mean_displacement": 0.195,
+      "max_displacement": 0.84,
+      "ddE": 16.06
+    },
+    {
+      "residue": 31,
+      "aa": "Q",
+      "contact_degree": 7,
+      "mean_displacement": 0.154,
+      "max_displacement": 0.781,
+      "ddE": 0.75
+    },
+    {
+      "residue": 32,
+      "aa": "D",
+      "contact_degree": 5,
+      "mean_displacement": 0.134,
+      "max_displacement": 0.409,
+      "ddE": 11.67
+    },
+    {
+      "residue": 33,
+      "aa": "K",
+      "contact_degree": 4,
+      "mean_displacement": 0.122,
+      "max_displacement": 0.348,
+      "ddE": 38.59
+    },
+    {
+      "residue": 34,
+      "aa": "E",
+      "contact_degree": 4,
+      "mean_displacement": 0.127,
+      "max_displacement": 0.535,
+      "ddE": 26.68
+    },
+    {
+      "residue": 35,
+      "aa": "G",
+      "contact_degree": 4,
+      "mean_displacement": 0.155,
+      "max_displacement": 1.118,
+      "ddE": 32.64
+    },
+    {
+      "residue": 36,
+      "aa": "I",
+      "contact_degree": 6,
+      "mean_displacement": 0.136,
+      "max_displacement": 0.735,
+      "ddE": 28.21
+    },
+    {
+      "residue": 37,
+      "aa": "P",
+      "contact_degree": 3,
+      "mean_displacement": 0.142,
+      "max_displacement": 0.531,
+      "ddE": 42.84
+    },
+    {
+      "residue": 38,
+      "aa": "P",
+      "contact_degree": 4,
+      "mean_displacement": 0.154,
+      "max_displacement": 0.789,
+      "ddE": 33.38
+    },
+    {
+      "residue": 39,
+      "aa": "D",
+      "contact_degree": 2,
+      "mean_displacement": 0.138,
+      "max_displacement": 0.508,
+      "ddE": 10.0
+    },
+    {
+      "residue": 40,
+      "aa": "Q",
+      "contact_degree": 6,
+      "mean_displacement": 0.176,
+      "max_displacement": 1.024,
+      "ddE": -3.72
+    },
+    {
+      "residue": 41,
+      "aa": "Q",
+      "contact_degree": 6,
+      "mean_displacement": 0.157,
+      "max_displacement": 1.024,
+      "ddE": 30.67
+    },
+    {
+      "residue": 42,
+      "aa": "R",
+      "contact_degree": 4,
+      "mean_displacement": 0.144,
+      "max_displacement": 0.755,
+      "ddE": 26.7
+    },
+    {
+      "residue": 43,
+      "aa": "L",
+      "contact_degree": 7,
+      "mean_displacement": 0.175,
+      "max_displacement": 1.02,
+      "ddE": -39.42
+    },
+    {
+      "residue": 44,
+      "aa": "I",
+      "contact_degree": 7,
+      "mean_displacement": 0.152,
+      "max_displacement": 0.716,
+      "ddE": 3.37
+    },
+    {
+      "residue": 45,
+      "aa": "F",
+      "contact_degree": 4,
+      "mean_displacement": 0.159,
+      "max_displacement": 0.471,
+      "ddE": -27.94
+    },
+    {
+      "residue": 46,
+      "aa": "A",
+      "contact_degree": 1,
+      "mean_displacement": 0.13,
+      "max_displacement": 0.425,
+      "ddE": 8.09
+    },
+    {
+      "residue": 47,
+      "aa": "G",
+      "contact_degree": 3,
+      "mean_displacement": 0.128,
+      "max_displacement": 0.462,
+      "ddE": 24.69
+    },
+    {
+      "residue": 48,
+      "aa": "K",
+      "contact_degree": 4,
+      "mean_displacement": 0.139,
+      "max_displacement": 0.503,
+      "ddE": 22.72
+    },
+    {
+      "residue": 49,
+      "aa": "Q",
+      "contact_degree": 4,
+      "mean_displacement": 0.194,
+      "max_displacement": 1.128,
+      "ddE": -3.19
+    },
+    {
+      "residue": 50,
+      "aa": "L",
+      "contact_degree": 5,
+      "mean_displacement": 0.131,
+      "max_displacement": 0.46,
+      "ddE": 4.02
+    },
+    {
+      "residue": 51,
+      "aa": "E",
+      "contact_degree": 3,
+      "mean_displacement": 0.13,
+      "max_displacement": 0.422,
+      "ddE": -11.29
+    },
+    {
+      "residue": 52,
+      "aa": "D",
+      "contact_degree": 4,
+      "mean_displacement": 0.16,
+      "max_displacement": 0.571,
+      "ddE": 14.82
+    },
+    {
+      "residue": 53,
+      "aa": "G",
+      "contact_degree": 5,
+      "mean_displacement": 0.134,
+      "max_displacement": 0.414,
+      "ddE": 11.68
+    },
+    {
+      "residue": 54,
+      "aa": "R",
+      "contact_degree": 6,
+      "mean_displacement": 0.124,
+      "max_displacement": 0.381,
+      "ddE": -1.14
+    },
+    {
+      "residue": 55,
+      "aa": "T",
+      "contact_degree": 8,
+      "mean_displacement": 0.156,
+      "max_displacement": 0.757,
+      "ddE": 28.23
+    },
+    {
+      "residue": 56,
+      "aa": "L",
+      "contact_degree": 9,
+      "mean_displacement": 0.174,
+      "max_displacement": 0.949,
+      "ddE": -50.08
+    },
+    {
+      "residue": 57,
+      "aa": "S",
+      "contact_degree": 6,
+      "mean_displacement": 0.148,
+      "max_displacement": 0.531,
+      "ddE": 31.84
+    },
+    {
+      "residue": 58,
+      "aa": "D",
+      "contact_degree": 4,
+      "mean_displacement": 0.139,
+      "max_displacement": 0.394,
+      "ddE": 46.04
+    },
+    {
+      "residue": 59,
+      "aa": "Y",
+      "contact_degree": 4,
+      "mean_displacement": 0.141,
+      "max_displacement": 0.651,
+      "ddE": -0.97
+    },
+    {
+      "residue": 60,
+      "aa": "N",
+      "contact_degree": 4,
+      "mean_displacement": 0.141,
+      "max_displacement": 0.686,
+      "ddE": -5.09
+    },
+    {
+      "residue": 61,
+      "aa": "I",
+      "contact_degree": 4,
+      "mean_displacement": 0.156,
+      "max_displacement": 0.688,
+      "ddE": -34.16
+    },
+    {
+      "residue": 62,
+      "aa": "Q",
+      "contact_degree": 3,
+      "mean_displacement": 0.132,
+      "max_displacement": 0.362,
+      "ddE": 22.51
+    },
+    {
+      "residue": 63,
+      "aa": "K",
+      "contact_degree": 3,
+      "mean_displacement": 0.143,
+      "max_displacement": 0.74,
+      "ddE": 28.43
+    },
+    {
+      "residue": 64,
+      "aa": "E",
+      "contact_degree": 3,
+      "mean_displacement": 0.168,
+      "max_displacement": 0.844,
+      "ddE": 9.76
+    },
+    {
+      "residue": 65,
+      "aa": "S",
+      "contact_degree": 6,
+      "mean_displacement": 0.146,
+      "max_displacement": 0.594,
+      "ddE": -17.04
+    },
+    {
+      "residue": 66,
+      "aa": "T",
+      "contact_degree": 3,
+      "mean_displacement": 0.144,
+      "max_displacement": 0.569,
+      "ddE": 9.02
+    },
+    {
+      "residue": 67,
+      "aa": "L",
+      "contact_degree": 6,
+      "mean_displacement": 0.153,
+      "max_displacement": 0.608,
+      "ddE": -21.58
+    },
+    {
+      "residue": 68,
+      "aa": "H",
+      "contact_degree": 6,
+      "mean_displacement": 0.139,
+      "max_displacement": 0.489,
+      "ddE": -4.62
+    },
+    {
+      "residue": 69,
+      "aa": "L",
+      "contact_degree": 7,
+      "mean_displacement": 0.146,
+      "max_displacement": 0.727,
+      "ddE": -40.19
+    },
+    {
+      "residue": 70,
+      "aa": "V",
+      "contact_degree": 4,
+      "mean_displacement": 0.136,
+      "max_displacement": 0.547,
+      "ddE": 11.36
+    },
+    {
+      "residue": 71,
+      "aa": "L",
+      "contact_degree": 4,
+      "mean_displacement": 0.144,
+      "max_displacement": 0.587,
+      "ddE": 41.28
+    },
+    {
+      "residue": 72,
+      "aa": "R",
+      "contact_degree": 3,
+      "mean_displacement": 0.173,
+      "max_displacement": 0.787,
+      "ddE": 71.29
+    },
+    {
+      "residue": 73,
+      "aa": "L",
+      "contact_degree": 2,
+      "mean_displacement": 0.118,
+      "max_displacement": 0.354,
+      "ddE": 16.7
+    },
+    {
+      "residue": 74,
+      "aa": "R",
+      "contact_degree": 2,
+      "mean_displacement": 0.128,
+      "max_displacement": 0.375,
+      "ddE": 66.85
+    },
+    {
+      "residue": 75,
+      "aa": "G",
+      "contact_degree": 1,
+      "mean_displacement": 0.132,
+      "max_displacement": 0.783,
+      "ddE": 52.07
+    },
+    {
+      "residue": 76,
+      "aa": "G",
+      "contact_degree": 1,
+      "mean_displacement": 0.136,
+      "max_displacement": 0.713,
+      "ddE": 40.2
+    }
+  ]
+}

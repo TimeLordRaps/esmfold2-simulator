@@ -33,7 +33,7 @@ def main() -> None:
 
     if not torch.cuda.is_available():
         raise SystemExit("CUDA required for the ESMFold2 forward pass")
-    model = EsmFold2Model.from_pretrained(MODEL_ID, device_map="auto").eval()
+    model = EsmFold2Model.from_pretrained(MODEL_ID).eval().to("cuda")
     with torch.no_grad():
         output = model.infer_protein(
             args.sequence,
@@ -42,15 +42,18 @@ def main() -> None:
         )
     print(f"pLDDT mean: {float(output['plddt'].mean()):.3f}, pTM: {float(output['ptm'].mean()):.3f}")
 
+    def to_np(v):
+        return v.detach().cpu().numpy() if hasattr(v, "detach") else np.asarray(v)
+
     arrays = {
-        "plddt": output["plddt"].detach().cpu().numpy(),
-        "ptm": np.asarray(output["ptm"]),
+        "plddt": to_np(output["plddt"]),
+        "ptm": to_np(output["ptm"]),
     }
     # Distogram logits are the extraction target; key name follows the
     # checkpoint's output dict -- probe defensively and report what exists.
     for key in ("distogram_logits", "distogram", "logits"):
         if key in output:
-            arrays[key] = output[key].detach().cpu().numpy()
+            arrays[key] = to_np(output[key])
             print(f"found distogram output under key: {key} {arrays[key].shape}")
             break
     else:
