@@ -60,7 +60,7 @@ unit (identical failure, counted five times); distinct folds scored:
    L=118–282 (10DJ partial at 282); failures span L=58–234. Length is
    not the determinant; fold topology is. Recovered entries have
    distmat corr ≥ 0.96; failures ≤ 0.94, mostly ≤ 0.91.
-2. **Expansion bias replicates** (Rg pred/true +4–19% on most entries),
+2. **Expansion bias replicates** (Rg pred/true +8–20% on recovered entries; failures vary, incl. one collapse),
    consistent with the ubiquitin finding that the bias lives in the
    potential's expected distances.
 3. **Reference-free chirality rule: 75% accurate.** The helix-restricted

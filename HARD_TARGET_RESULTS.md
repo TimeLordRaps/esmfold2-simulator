@@ -29,7 +29,7 @@ Fast arms on 10FS: Fast 0.436 → Fast+Δ0.5 0.435 → Fast+Δ1.0 0.409.
 ## Interpretation
 
 1. **MSA conditioning never rescues these failures** and usually hurts
-   slightly (mean ΔTM −0.036 over the eight failures), despite deep
+   slightly (mean ΔTM −0.034 over the eight failures), despite deep
    MSAs (depth 37–223; 10ED depth 1 is the Δ≡0 case).
 2. **The potentials are equally accurate**: expected-distance
    correlation vs crystal is the same for single and MSA potentials

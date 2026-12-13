@@ -29,27 +29,28 @@ Candidate extracted objects, in order of increasing ambition:
 
 ## Status
 
-**Ubiquitin validated end-to-end on CPU; MSA-delta correction implemented, awaiting a GPU window.** Current state:
+**Specification validated; experimental accuracy measured and bounded.** The simulator loop (extract → calibrate → embed → minimize → perturb) is validated on ubiquitin and scored against experimental structures on 35 further proteins. Current state:
 
 - **NumPy specification** (`src/esmfold2_simulator/energy.py`): pairwise energy from distogram logits with an exact analytic gradient (verified against central differences to ~1e-9), Adam/GD minimization, harmonic chain-bond term, per-pair confidence weights, and mutation perturbation as re-minimization under a changed potential.
 - **Exact torch replay with fail-closed trace gate** (`torch_energy.py`): autograd energies/gradients reproduce the NumPy spec at machine precision (max rel. error ~1e-15 on ubiquitin probes; gate: rel. err < 1e-2, corr > 0.99), mirroring CellSim's `virtual_cell` contract.
-- **Geometry + scoring** (`geometry.py`): classical-MDS initialization from expected distances, Kabsch alignment, RMSD, distance-matrix correlation, radius of gyration.
-- **Negative controls** (`controls.py`): shuffled-residue and random potentials through the identical pipeline.
+- **Geometry + scoring** (`geometry.py`): classical-MDS initialization from expected distances, reference-free chirality correction (`fix_handedness`, helix-restricted signed volume), Kabsch alignment, RMSD, TM-score, distance-matrix correlation, radius of gyration.
+- **Negative controls** (`controls.py`): shuffled-residue and random potentials through the identical pipeline (corr 0.03/0.02 vs 0.96 real).
 - **MSA-delta correction** (`delta.py`): the large model (`ESMFold2.1-Cutoff2025`) accepts MSA conditioning; the Fast model does not. The within-large-model delta `logits_large_MSA − logits_large_single` isolates the MSA contribution (same architecture/head/binning), and `logits_fast + α·delta` transfers it onto the Fast model's single-sequence potential in output space. `α` is gated by Fast-model uncertainty (pLDDT) and MSA depth. Extraction/validation scripts: `scripts/extract_delta.py` (GPU), `scripts/validate_delta.py` (CPU alpha sweep).
+- **Fully local MSA construction** (`scripts/msa_builder.py`): mmseqs2 (native prefilter/align/convertalis) against a local Swiss-Prot DB — no hosted MSA APIs, accounts, or keys. Post-cutoff harness (`scripts/validate_postcutoff.py`) includes mmCIF fallback and residue-mapped subset scoring.
 
-### Ubiquitin results (CPU, `scripts/validate_ubiquitin.py`, ~20 s)
+### Measured results
 
-| Arm | Distmat corr vs expected | $R_g$ (Å) | Seq-dist mean (Å) |
-|---|---|---|---|
-| Real potential, MDS + minimize | **0.960** | 13.84 | 6.31 |
-| Real + chain-bond term | 0.940 | 13.73 | 4.28 |
-| pLDDT-confidence-weighted | 0.957 | 13.91 | 6.25 |
-| Control: shuffled residues | 0.033 | 13.84 | 17.49 |
-| Control: random potential | 0.022 | 7.78 | 10.24 |
+**Ubiquitin (self-consistency + 1UBQ crystal check).** MDS-initialized minimization recovers the expected distance matrix at corr 0.956; against the crystal trace, chirality-corrected RMSD is minimized at α = 1.0 (1.82 Å, matching large-MSA; Fast alone 1.91 Å). Rg is correct at the stated protocol (11.4 vs 11.5 Å); the residual bias is local sequential inflation at low chain weight. The 64-bin distogram edges are not shipped in the checkpoint code (only the confidence head's separate 39 boundaries are); empirical identification gives ≈[1.1, 22.8] Å and shows the choice is immaterial (ΔRg ≤ 0.2 Å) — see `BIN_IDENTIFICATION.md`.
 
-The minimized structure lands 0.93 Å RMSD from the previously saved MDS-minimized coordinates. A synthetic residue-profile mutation displaces the mutated residue most (0.43 Å vs 0.11 Å mean) — a localized response, as expected. Full numbers in `validation_ubiquitin.json`.
+**Post-cutoff benchmark (n=30 entries, 26 distinct folds; uncontaminated).** Potential minima recover folds topology-dependently: 11/30 at TM ≥ 0.5 (successes span L=118–282, corr ≥ 0.96), failures span L=58–234. Length is not the determinant; fold topology is. Expansion bias replicates on recovered entries (+8–20% Rg). The reference-free chirality rule is exact on ubiquitin and 75% accurate (18/24) on new entries. Full table: `POSTCUTOFF_RESULTS.md`.
 
-Not yet benchmarked against measured structures beyond ubiquitin self-consistency. Future claims will follow the CellSim discipline: controls (above), paired CIs, and explicit contamination discussion (the Cutoff2025 variant's June 2025 PDB cutoff makes post-cutoff structures a clean held-out test set — a genuine advantage over the CellGemma setting). The MSA-delta alpha sweep on held-out post-cutoff targets is the next experiment.
+**Classic-fold panel (n=5).** Where single-sequence potentials already recover the fold, Δ is neutral (all arms within ±0.02 TM). On crambin (1CRN), where Fast and large-single both fail (TM 0.15/0.21), large-MSA recovers (0.65) and **Fast+Δ matches it (0.65)** — the first clear Δ-transfer win, occurring exactly where the hypothesis predicts: when the single-sequence potential is wrong. Panel means: Fast 0.70, large-single 0.72, large-MSA 0.80, Fast+Δ 0.80.
+
+**Hard-target bound.** On nine post-cutoff failures (MSA depths 1–223), large-MSA never rescues large-single (mean ΔTM −0.034) and Fast+Δ does not rescue either (10FS: 0.436 → 0.409). Expected-distance accuracy is identical for single and MSA potentials on these targets — the failures are minimization-level (wrong basin), not potential defects. Δ rescues wrong potentials, not wrong basins. Multi-start ensembling (K=16) likewise fails on all tested failures (success rate 0.00): wrong topologies are the potentials' global minima.
+
+**Mutation ΔΔG test (negative).** True mutant potentials (per-mutation forwards) on 39 SKEMPI mutations (1BRS, 1R0R) show no correlation with experimental ΔΔG_bind (all |r| ≤ 0.44, ns), overall or by location class. Mutation response is a mechanics demonstration, not a stability predictor. See `SKEMPI_RESULTS.md`.
+
+Claims follow the CellSim discipline: controls (above), explicit contamination discussion (the Cutoff2025 variant's June 2025 PDB cutoff makes post-cutoff structures a clean held-out test set — a genuine advantage over the CellGemma setting), and bounded regimes rather than blanket claims. The paper (`paper/esm_sim.pdf`) carries the full account.
 
 ## Relationship to CellSim
 
@@ -59,7 +60,7 @@ Not yet benchmarked against measured structures beyond ubiquitin self-consistenc
 
 ```bash
 pip install -e ".[dev]"        # CPU-only: spec, minimizer, trace gate, controls
-python -m pytest tests -q      # 41 tests, ~2 s
+python -m pytest tests -q      # 48 tests, ~3 s
 
 python scripts/validate_ubiquitin.py   # full CPU pipeline on the saved ubiquitin potential (~20 s)
 

@@ -40,7 +40,7 @@ Fast+0.5Δ 0.798, Fast+1.0Δ 0.797. Mean RMSDcorr: 3.07 / 2.73 / 1.89 /
 4. **Fast ≈ large** on potential-minimum geometry throughout
    (panel means differ by 0.016 TM, driven by 1CRN).
 
-## Extended post-cutoff (large-single arm, n=6 total)
+## Extended post-cutoff (large-single arm, n=6 total at the time)
 
 10AM (231aa): TM 0.115, corr 0.678 — failed. 10BV (248aa): TM 0.878,
 corr 0.991 — recovered. 10BT: mmCIF-only (PDB download 404). 10DJ:
@@ -48,6 +48,10 @@ unsuitable (chain mismatch). Updated post-cutoff tally: recovered
 10BI/10BH (123aa), 10BV (248aa); failed 10AF/10CW (179aa), 10AM
 (231aa). See POSTCUTOFF_RESULTS.md (n=4 table there is superseded
 for 10AM/10BV by postcutoff_results.json).
+
+> **Superseded:** the post-cutoff set has since expanded to n=30
+> entries (26 distinct folds) via mmCIF fallback + residue-mapped
+> subset scoring; 10BT and 10DJ now score. See POSTCUTOFF_RESULTS.md.
 
 ## Caveats
 
