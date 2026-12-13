@@ -42,6 +42,85 @@ def classical_mds(distances: np.ndarray, ndim: int = 3) -> np.ndarray:
     return coords - coords.mean(axis=0, keepdims=True)
 
 
+def mean_signed_volume(coords: np.ndarray) -> float:
+    """Mean signed volume of consecutive Cα quadruples (i, i+1, i+2, i+3).
+
+    Diagnostic only: on true crystal geometry this is positive for
+    L-amino-acid proteins, but on MDS embeddings of posterior-mean
+    (expected) distances the global statistic is distorted and can
+    anti-correlate with handedness (ubiquitin: crystal +0.10, correct-
+    handedness MDS embedding −2.84). Use ``helix_signed_volume`` for the
+    handedness decision.
+    """
+    coords = np.asarray(coords, dtype=np.float64)
+    if len(coords) < 4:
+        return 0.0
+    vols = []
+    for i in range(len(coords) - 3):
+        m = np.stack(
+            [coords[i + 1] - coords[i], coords[i + 2] - coords[i], coords[i + 3] - coords[i]],
+            axis=1,
+        )
+        vols.append(np.linalg.det(m) / 6.0)
+    return float(np.mean(vols))
+
+
+def helix_signed_volume(
+    coords: np.ndarray, expected_distances: np.ndarray, thresh: float = 7.0
+) -> tuple[float, int]:
+    """Mean signed volume over helix-like quadruples only.
+
+    A quadruple (i..i+3) is helix-like when the expected distance
+    d(i, i+3) < ``thresh`` Å (α-helix Cα(i)→Cα(i+3) ≈ 5–6 Å). Right-handed
+    L-helices give consistently positive volumes (+5.8 to +7.1 Å³ on
+    1UBQ/1CRN/1PGB/1HHO/1MBD/1TIM crystals), and — unlike the global mean —
+    the statistic survives the posterior-mean distortion of expected
+    distances. Returns (mean volume, count); count 0 means no signal.
+    """
+    coords = np.asarray(coords, dtype=np.float64)
+    expected_distances = np.asarray(expected_distances, dtype=np.float64)
+    vols = []
+    for i in range(len(coords) - 3):
+        if expected_distances[i, i + 3] < thresh:
+            m = np.stack(
+                [coords[i + 1] - coords[i], coords[i + 2] - coords[i], coords[i + 3] - coords[i]],
+                axis=1,
+            )
+            vols.append(np.linalg.det(m) / 6.0)
+    if not vols:
+        return 0.0, 0
+    return float(np.mean(vols)), len(vols)
+
+
+def fix_handedness(
+    coords: np.ndarray, expected_distances: np.ndarray, min_helix: int = 5
+) -> tuple[np.ndarray, dict]:
+    """Reflect ``coords`` (flip axis 2) if its handedness is non-physical.
+
+    Classical MDS has arbitrary per-axis signs, so the embedding is equally
+    likely to be the mirror image; pairwise-distance potentials cannot
+    distinguish the two. Reference-free rule: if the helix-restricted mean
+    signed volume is negative, flip the third axis. With fewer than
+    ``min_helix`` helix-like quadruples there is no reliable signal and the
+    coordinates are returned unchanged (callers should then score both
+    chiralities). Returns (coords, info) where info records the decision.
+    """
+    coords = np.asarray(coords, dtype=np.float64)
+    out = coords.copy()
+    info: dict = {"flipped": False, "helix_msv": 0.0, "n_helix": 0, "applied": False}
+    if out.ndim != 2 or out.shape[1] < 3 or len(out) < 4:
+        return out, info
+    msv, n_helix = helix_signed_volume(out, expected_distances)
+    info["helix_msv"] = msv
+    info["n_helix"] = n_helix
+    if n_helix >= min_helix:
+        info["applied"] = True
+        if msv < 0:
+            out[:, 2] *= -1.0
+            info["flipped"] = True
+    return out, info
+
+
 def kabsch_align(mobile: np.ndarray, reference: np.ndarray) -> np.ndarray:
     """Rotate/translate ``mobile`` onto ``reference`` (both (L, 3))."""
     mobile = np.asarray(mobile, dtype=np.float64)

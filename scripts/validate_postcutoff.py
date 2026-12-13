@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from esmfold2_simulator.energy import PairwiseEnergy, minimize_fast
-from esmfold2_simulator.geometry import classical_mds, distance_matrix_correlation, rmsd
+from esmfold2_simulator.geometry import classical_mds, distance_matrix_correlation, fix_handedness, rmsd
 
 CACHE = ROOT / "postcutoff_results.json"
 MODEL_ID = "biohub/ESMFold2.1-Cutoff2025"
@@ -53,6 +53,27 @@ def fetch_entry(pdb_id: str) -> dict | None:
     seq = poly.get("entity_poly", {}).get("pdbx_seq_one_letter_code_can", "").replace("\n", "").strip()
     if not (50 <= len(seq) <= 300):
         return None
+    by_chain = fetch_ca_pdb(pdb_id)
+    if by_chain is None:
+        by_chain = fetch_ca_cif(pdb_id)  # mmCIF-only entries (e.g. 10BT) 404 on .pdb
+    if by_chain is not None:
+        for chain in sorted(by_chain):
+            if len(by_chain[chain]) == len(seq):
+                return {"id": pdb_id, "sequence": seq,
+                        "ca_coords": np.array(by_chain[chain]), "chain": chain,
+                        "resolved_idx": np.arange(len(seq))}
+    # Residue-mapped fallback: chains with unresolved residues (CA count <
+    # seq length) still score on their resolved subset via label_seq_id.
+    mapped = fetch_ca_cif_mapped(pdb_id, len(seq))
+    if mapped is not None:
+        chain, idx, coords = mapped
+        return {"id": pdb_id, "sequence": seq, "ca_coords": coords,
+                "chain": chain, "resolved_idx": idx}
+    return None
+
+
+def fetch_ca_pdb(pdb_id: str) -> dict[str, list] | None:
+    """CA coords per chain from the PDB file; None if the download fails."""
     try:
         with urllib.request.urlopen(f"https://files.rcsb.org/download/{pdb_id}.pdb", timeout=60) as r:
             pdb_text = r.read().decode()
@@ -69,11 +90,90 @@ def fetch_entry(pdb_id: str) -> dict | None:
                     [float(line[30:38]), float(line[38:46]), float(line[46:54])])
             except ValueError:
                 continue
-    for chain in sorted(by_chain):
-        if len(by_chain[chain]) == len(seq):
-            return {"id": pdb_id, "sequence": seq,
-                    "ca_coords": np.array(by_chain[chain]), "chain": chain}
-    return None
+    return by_chain
+
+
+def fetch_ca_cif(pdb_id: str) -> dict[str, list] | None:
+    """CA coords per chain from the mmCIF file (Biopython MMCIFParser)."""
+    try:
+        import io
+
+        from Bio.PDB import MMCIFParser
+
+        with urllib.request.urlopen(f"https://files.rcsb.org/download/{pdb_id}.cif", timeout=60) as r:
+            cif_text = r.read().decode()
+        parser = MMCIFParser(QUIET=True)
+        struct = parser.get_structure(pdb_id, io.StringIO(cif_text))
+    except Exception as e:
+        print(f"  cif download/parse {pdb_id} failed: {type(e).__name__}: {e}", flush=True)
+        return None
+    by_chain: dict[str, list] = {}
+    for chain in struct[0]:
+        cas = [a.coord.tolist() for a in chain.get_atoms() if a.get_name() == "CA"]
+        if cas:
+            by_chain[chain.id] = cas
+    return by_chain or None
+
+
+def fetch_ca_cif_mapped(pdb_id: str, seq_len: int, min_coverage: float = 0.8):
+    """Best chain by label_seq_id coverage of the entity sequence.
+
+    Parses the mmCIF atom_site loop directly (label_asym_id, label_seq_id,
+    Cartn_x/y/z). Returns (chain, resolved_idx, coords) for the chain with
+    the most resolved residues, or None below ``min_coverage``.
+    """
+    try:
+        with urllib.request.urlopen(f"https://files.rcsb.org/download/{pdb_id}.cif", timeout=60) as r:
+            text = r.read().decode()
+    except Exception as e:
+        print(f"  cif mapped download {pdb_id} failed: {e}", flush=True)
+        return None
+    lines = text.split("\n")
+    cols = None
+    start = None
+    for i, ln in enumerate(lines):
+        if ln.strip().startswith("_atom_site."):
+            cols = []
+            j = i
+            while j < len(lines) and lines[j].strip().startswith("_atom_site."):
+                cols.append(lines[j].strip().split(".")[-1])
+                j += 1
+            start = j
+            break
+    if cols is None:
+        return None
+    ix = {c: k for k, c in enumerate(cols)}
+    need = ["label_asym_id", "label_seq_id", "label_atom_id", "Cartn_x", "Cartn_y", "Cartn_z"]
+    if any(c not in ix for c in need):
+        return None
+    by_chain: dict[str, dict[int, list]] = {}
+    for row in lines[start:]:
+        s = row.strip()
+        if not s or s.startswith("#") or s == "loop_":
+            if by_chain:
+                break
+            continue
+        parts = s.split()
+        if len(parts) != len(cols):
+            continue
+        if parts[ix["label_atom_id"]].strip('"') != "CA":
+            continue
+        try:
+            seq_id = int(parts[ix["label_seq_id"]])
+            xyz = [float(parts[ix[c]]) for c in ("Cartn_x", "Cartn_y", "Cartn_z")]
+        except ValueError:
+            continue
+        if 1 <= seq_id <= seq_len:
+            by_chain.setdefault(parts[ix["label_asym_id"]], {})[seq_id] = xyz
+    best = None
+    for chain, res in by_chain.items():
+        if best is None or len(res) > len(best[2]):
+            idx = np.array(sorted(res), dtype=int) - 1  # to 0-based
+            coords = np.array([res[i + 1] for i in idx], dtype=float)
+            best = (chain, idx, coords)
+    if best is None or len(best[1]) < min_coverage * seq_len:
+        return None
+    return best
 
 
 def trunk_logits(model, seq: str) -> np.ndarray:
@@ -125,23 +225,36 @@ def _kabsch_align(pred: np.ndarray, true: np.ndarray):
     return Pc @ R.T, Tc
 
 
-def tm_score(pred: np.ndarray, true: np.ndarray) -> float:
-    """Proper TM-score (per-residue, Kabsch-aligned)."""
-    L = len(pred)
+def tm_score(pred: np.ndarray, true: np.ndarray, norm_len: int | None = None) -> float:
+    """Proper TM-score (per-residue, Kabsch-aligned).
+
+    ``norm_len`` defaults to len(pred); for subset scoring (unresolved
+    residues excluded) pass the full sequence length so missing residues
+    penalize the score instead of vanishing from it.
+    """
+    L = norm_len if norm_len is not None else len(pred)
     aligned, Tc = _kabsch_align(pred, true)
     d2 = np.sum((aligned - Tc) ** 2, axis=1)
     d0 = max(1.24 * (max(L - 15, 1) ** (1 / 3)) - 1.8, 0.5)
-    return float(np.mean(1.0 / (1.0 + d2 / d0 ** 2)))
+    return float(np.sum(1.0 / (1.0 + d2 / d0 ** 2)) / L)
 
 
-def score_entry(pred: np.ndarray, true_ca: np.ndarray) -> dict:
+def score_entry(pred: np.ndarray, true_ca: np.ndarray, seq_len: int | None = None) -> dict:
+    """Score a full-length prediction against a (possibly subset) crystal trace.
+
+    ``pred`` is full-length; ``true_ca`` rows correspond to ``pred`` rows
+    already subset by the caller via resolved_idx. TM normalizes by
+    ``seq_len`` (full length) when given.
+    """
     refl = pred * np.array([-1.0, 1.0, 1.0])
     dm_true = np.linalg.norm(true_ca[:, None] - true_ca[None], axis=-1)
     rg = lambda x: float(np.sqrt(np.mean(np.sum((x - x.mean(0)) ** 2, axis=1))))
     return {
         "length": len(true_ca),
-        "tm_direct": round(tm_score(pred, true_ca), 4),
-        "tm_best_chirality": round(max(tm_score(pred, true_ca), tm_score(refl, true_ca)), 4),
+        "seq_len": seq_len if seq_len is not None else len(true_ca),
+        "coverage": round(len(true_ca) / (seq_len or len(true_ca)), 3),
+        "tm_direct": round(tm_score(pred, true_ca, seq_len), 4),
+        "tm_best_chirality": round(max(tm_score(pred, true_ca, seq_len), tm_score(refl, true_ca, seq_len)), 4),
         "rmsd_direct": round(rmsd(pred, true_ca), 3),
         "rmsd_chirality_corrected": round(min(rmsd(pred, true_ca), rmsd(refl, true_ca)), 3),
         "distmat_corr_vs_crystal": round(distance_matrix_correlation(pred, dm_true), 4),
@@ -201,9 +314,13 @@ def main() -> None:
         z = logits - logits.max(axis=-1, keepdims=True)
         p = np.exp(z)
         p /= p.sum(axis=-1, keepdims=True)
-        x0 = classical_mds(p @ centers)
+        expected = p @ centers
+        x0 = classical_mds(expected)
+        x0, chir_info = fix_handedness(x0, expected)
         xf, _ = minimize_fast(pot, x0, steps=800, lr=0.05, chain_weight=10.0)
-        res = score_entry(xf, true_ca)
+        resolved_idx = entry.get("resolved_idx", np.arange(len(seq)))
+        res = score_entry(xf[resolved_idx], true_ca, seq_len=len(seq))
+        res["chirality"] = chir_info
         res["chain"] = entry["chain"]
         res["wall_seconds"] = round(time.time() - t0, 1)
         res["protocol"] = ("large Cutoff2025, bf16 trunk-only (num_loops=1), affine bins, "

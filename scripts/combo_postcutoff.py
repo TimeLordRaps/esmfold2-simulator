@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from esmfold2_simulator.delta import apply_delta, msa_delta
 from esmfold2_simulator.energy import PairwiseEnergy, minimize_fast
-from esmfold2_simulator.geometry import classical_mds, distance_matrix_correlation, rmsd
+from esmfold2_simulator.geometry import classical_mds, distance_matrix_correlation, fix_handedness, rmsd
 from msa_builder import build_msa
 
 SESSION = Path(os.environ.get(
@@ -39,25 +39,10 @@ ENTRIES = ["10BI", "10BH", "10AF", "10CW"]
 
 
 def fetch_entry(pdb_id):
-    with urllib.request.urlopen(f"https://data.rcsb.org/rest/v1/core/polymer_entity/{pdb_id}/1", timeout=30) as r:
-        poly = json.loads(r.read().decode())
-    seq = poly.get("entity_poly", {}).get("pdbx_seq_one_letter_code_can", "").replace("\n", "").strip()
-    with urllib.request.urlopen(f"https://files.rcsb.org/download/{pdb_id}.pdb", timeout=60) as r:
-        pdb_text = r.read().decode()
-    by_chain = {}
-    for line in pdb_text.split("\n"):
-        if line.startswith("ENDMDL"):
-            break
-        if line.startswith("ATOM") and line[12:16].strip() == "CA":
-            try:
-                by_chain.setdefault(line[21], []).append(
-                    [float(line[30:38]), float(line[38:46]), float(line[46:54])])
-            except ValueError:
-                continue
-    for chain in sorted(by_chain):
-        if len(by_chain[chain]) == len(seq):
-            return {"id": pdb_id, "sequence": seq, "ca_coords": np.array(by_chain[chain]), "chain": chain}
-    return None
+    # Shared mapped fetch (PDB exact-match, mmCIF fallback, label_seq_id
+    # subset for unresolved residues) from the postcutoff harness.
+    from validate_postcutoff import fetch_entry as _fetch
+    return _fetch(pdb_id)
 
 
 def trunk_logits(model, seq, msa_rows=None, autocast=False):
@@ -121,21 +106,21 @@ def kabsch_align(pred, true):
     return Pc @ R.T, Tc
 
 
-def tm_score(pred, true):
-    L = len(pred)
+def tm_score(pred, true, norm_len=None):
+    L = norm_len if norm_len is not None else len(pred)
     aligned, Tc = kabsch_align(pred, true)
     d2 = np.sum((aligned - Tc) ** 2, axis=1)
     d0 = max(1.24 * (max(L - 15, 1) ** (1 / 3)) - 1.8, 0.5)
-    return float(np.mean(1.0 / (1.0 + d2 / d0 ** 2)))
+    return float(np.sum(1.0 / (1.0 + d2 / d0 ** 2)) / L)
 
 
-def score_arm(pred, true_ca):
+def score_arm(pred, true_ca, seq_len=None):
     refl = pred * np.array([-1.0, 1.0, 1.0])
     dm_true = np.linalg.norm(true_ca[:, None] - true_ca[None], axis=-1)
     rg = lambda x: float(np.sqrt(np.mean(np.sum((x - x.mean(0)) ** 2, axis=1))))
     return {
-        "tm_direct": round(tm_score(pred, true_ca), 4),
-        "tm_best_chirality": round(max(tm_score(pred, true_ca), tm_score(refl, true_ca)), 4),
+        "tm_direct": round(tm_score(pred, true_ca, seq_len), 4),
+        "tm_best_chirality": round(max(tm_score(pred, true_ca, seq_len), tm_score(refl, true_ca, seq_len)), 4),
         "rmsd_chirality_corrected": round(min(rmsd(pred, true_ca), rmsd(refl, true_ca)), 3),
         "distmat_corr_vs_crystal": round(distance_matrix_correlation(pred, dm_true), 4),
         "rg_pred": round(rg(pred), 2), "rg_true": round(rg(true_ca), 2),
@@ -147,14 +132,21 @@ def minimize_arm(bins, logits):
     z = logits - logits.max(axis=-1, keepdims=True)
     p = np.exp(z)
     p /= p.sum(axis=-1, keepdims=True)
-    x0 = classical_mds(p @ bins)
+    expected = p @ bins
+    x0 = classical_mds(expected)
+    x0, _chir = fix_handedness(x0, expected)
     xf, _ = minimize_fast(pot, x0, steps=800, lr=0.05, chain_weight=10.0)
     return xf
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ids", default=None, help="comma-separated PDB ids (default: ENTRIES)")
+    args = parser.parse_args()
+    entry_ids = [s.strip() for s in args.ids.split(",") if s.strip()] if args.ids else ENTRIES
     entries = {}
-    for pdb_id in ENTRIES:
+    for pdb_id in entry_ids:
         e = fetch_entry(pdb_id)
         if e is None:
             print(f"{pdb_id}: unsuitable", flush=True)
@@ -208,12 +200,14 @@ def main():
             "fast_plus_delta_a0.5": apply_delta(e_fast, delta, alpha=0.5),
             "fast_plus_delta_a1": apply_delta(e_fast, delta, alpha=1.0),
         }
+        resolved_idx = e.get("resolved_idx", np.arange(L))
         results = {"id": pdb_id, "length": L, "chain": e["chain"],
+                   "coverage": round(len(resolved_idx) / L, 3),
                    "msa_depth": len(msa_rows), "arms": {}}
         coords = {}
         for name, energy in arms.items():
             xf = minimize_arm(bins, energy.logits)
-            results["arms"][name] = score_arm(xf, true_ca)
+            results["arms"][name] = score_arm(xf[resolved_idx], true_ca, seq_len=L)
             coords[name] = xf
             a = results["arms"][name]
             print(f"  {name:22s} TM {a['tm_direct']:.3f} (best {a['tm_best_chirality']:.3f}) "

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.8)  13 DEC 2026 00:51
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.4.8)  13 DEC 2026 02:30
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -627,6 +627,9 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <10.95> on input line 53.
  [2{C:/Users/tyler/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ts1.enc}
 ] [3]
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
 [4] [5] [6] [7] (esm_sim.aux)
  ***********
 LaTeX2e <2025-11-01>
@@ -636,13 +639,13 @@ Package rerunfilecheck Info: File `esm_sim.out' has not changed.
 (rerunfilecheck)             Checksum: EC1438D5742793218D9E3568DD3F8FA8;904.
  ) 
 Here is how much of TeX's memory you used:
- 14333 strings out of 467871
- 226258 string characters out of 5418377
+ 14357 strings out of 467871
+ 226510 string characters out of 5418377
  684346 words of memory out of 5000000
  42754 multiletter control sequences out of 15000+600000
- 712676 words of font info for 210 fonts, out of 8000000 for 9000
+ 713730 words of font info for 222 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,9n,79p,1798b,621s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,9n,79p,1879b,613s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/tyler/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx10.pf
 b><C:/Users/tyler/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pf
 b><C:/Users/tyler/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmex10.pf
@@ -658,7 +661,7 @@ Users/tyler/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/U
 sers/tyler/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/U
 sers/tyler/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/ms
 bm10.pfb>
-Output written on esm_sim.pdf (7 pages, 282692 bytes).
+Output written on esm_sim.pdf (7 pages, 285065 bytes).
 PDF statistics:
  176 PDF objects out of 1000 (max. 8388607)
  22 named destinations out of 1000 (max. 500000)

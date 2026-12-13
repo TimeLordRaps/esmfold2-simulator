@@ -8,6 +8,8 @@ from esmfold2_simulator.geometry import (
     classical_mds,
     distance_matrix,
     distance_matrix_correlation,
+    fix_handedness,
+    helix_signed_volume,
     kabsch_align,
     radius_of_gyration,
     rmsd,
@@ -64,6 +66,45 @@ def test_distmat_corr_self_is_one() -> None:
     coords = _random_coords()
     d = distance_matrix(coords)
     assert abs(distance_matrix_correlation(coords, d) - 1.0) < 1e-12
+
+
+def _right_handed_helix(n: int = 30) -> np.ndarray:
+    """Ideal α-helix Cα trace: radius 2.3 Å, rise 1.5 Å/res, 100°/residue."""
+    t = np.deg2rad(100.0) * np.arange(n)
+    return np.stack([2.3 * np.cos(t), 2.3 * np.sin(t), 1.5 * np.arange(n)], axis=1)
+
+
+def test_helix_signed_volume_positive_for_right_handed() -> None:
+    helix = _right_handed_helix()
+    msv, n_helix = helix_signed_volume(helix, distance_matrix(helix))
+    assert n_helix >= 5
+    assert msv > 0
+
+
+def test_fix_handedness_flips_mirror_helix() -> None:
+    helix = _right_handed_helix()
+    mirrored = helix.copy()
+    mirrored[:, 2] *= -1.0
+    fixed, info = fix_handedness(mirrored, distance_matrix(helix))
+    assert info["applied"] and info["flipped"]
+    # distances unchanged by reflection; handedness now matches the original
+    np.testing.assert_allclose(distance_matrix(fixed), distance_matrix(helix), atol=1e-9)
+    assert rmsd(fixed, helix) < 1e-8
+
+
+def test_fix_handedness_keeps_correct_helix() -> None:
+    helix = _right_handed_helix()
+    fixed, info = fix_handedness(helix, distance_matrix(helix))
+    assert info["applied"] and not info["flipped"]
+    np.testing.assert_allclose(fixed, helix)
+
+
+def test_fix_handedness_no_signal_without_helix_quadruples() -> None:
+    # Extended chain: no i,i+3 pair within 7 Å -> no helix signal -> unchanged.
+    extended = np.stack([3.8 * np.arange(20), np.zeros(20), np.zeros(20)], axis=1)
+    fixed, info = fix_handedness(extended, distance_matrix(extended))
+    assert not info["applied"] and not info["flipped"]
+    np.testing.assert_allclose(fixed, extended)
 
 
 def test_structure_summary_keys() -> None:
