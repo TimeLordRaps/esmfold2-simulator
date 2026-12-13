@@ -68,6 +68,8 @@ where $\tilde{p}_{ij}$ is the piecewise-linear (in $d$) interpolation of $p_{ij}
 
 \textbf{Mutation response.} A point mutation at residue $m$ perturbs the potential rows/columns involving $m$. In the current CPU-only protocol, perturbation is modeled by flattening those pair distributions toward uniform with strength $\beta = 0.5$ (information loss as destabilization proxy). The response is re-minimization from the wild-type minimum; per-residue displacement $\|x^{mut}_i - x^{wt}_i\|$ is the reported signal. True mutant potentials require checkpoint re-runs per mutation (GPU) and are future work.
 
+\textbf{MSA-delta correction.} The Fast checkpoint is single-sequence only; the large checkpoint (\texttt{ESMFold2.1-Cutoff2025}) accepts MSA conditioning. Within the large model, the logit difference $\Delta = \text{logits}_{\text{large,MSA}} - \text{logits}_{\text{large,single}}$ isolates the MSA contribution (same architecture, head, and binning). Applying it to the Fast logits, $\text{logits}_{\text{Fast}} + \alpha\Delta$, transfers MSA conditioning onto the Fast potential in output space. The gate $\alpha \in [0,1]$ is prior-set by Fast-model uncertainty (pLDDT) and MSA depth; $\alpha = 0$ recovers the Fast potential exactly.
+
 \section{Extraction}
 \label{sec:extraction}
 The checkpoint is \texttt{biohub/ESMFold2.1-Fast-Cutoff2025} (single-sequence, inference-optimized; PDB cutoff June 30, 2025). One trunk forward pass yields \texttt{distogram\_logits} of shape $(1, 76, 76, 64)$ for ubiquitin; diffusion sampling is unnecessary for potential extraction because the distogram is a trunk output, not a sampling output. Bin centers for the structure head are not exposed in the checkpoint config (64 bins); we calibrate them from sequential geometry: choosing the linear bin range $[lo, hi]$ such that expected sequential distances match C$\alpha$--C$\alpha$ $\approx 3.8$~\AA{} and $i,i{+}2$ distances $\approx 6.0$~\AA{} gives $lo \approx -1.1$, $hi \approx 27.5$~\AA{}. (Negative $lo$ is unphysical as a bin edge but harmless: no pair distribution places mass there for sequential neighbors; the calibration is an affine identification of the bin axis, reported transparently.)
@@ -76,7 +78,26 @@ The checkpoint is \texttt{biohub/ESMFold2.1-Fast-Cutoff2025} (single-sequence, i
 \label{sec:results}
 \textbf{Ubiquitin potential recovery.} MDS initialization from expected distances gives sequential distances of $5.62$~\AA{} mean; minimization (150 steps, chain weight 10) reaches distance-matrix correlation $0.936$ with the expected matrix, sequential mean $4.41$~\AA{}, and radius of gyration $13.9$~\AA{} (experimental $\sim\!11.5$~\AA{}). Without chain terms: correlation $0.956$, Rg $14.1$~\AA{}, sequential mean $6.42$~\AA{}. The potential's minima are therefore close to its own expected geometry but systematically expanded --- the expected signature of a missing chain-connectivity prior, partially corrected by the harmonic term.
 
-\textbf{Mutation scan.} Flattening ($\beta = 0.5$) each residue in turn and re-minimizing (60 steps from the WT minimum): mean displacement correlates with wild-type contact degree at $r = +0.38$ (core residues move more --- correct direction), while $\Delta E = E_{mut}(x_{mut}) - E_{wt}(x_{wt})$ anti-correlates at $-0.43$. The anti-correlation is mechanistically expected: flattening a peaked distribution \emph{lowers} its negative log-likelihood at the minimum (entropy gain), so $\Delta E$ under this perturbation model measures distribution sharpness, not stability. Displacement, not $\Delta E$, is the usable response signal under flattening perturbations.
+\textbf{Mutation scan.} Flattening ($\beta = 0.5$) each residue in turn and re-minimizing (60 steps from the WT minimum): mean displacement correlates with wild-type contact degree at $r = +0.38$ (core residues move more --- correct direction), while $\Delta E = E_{mut}(x_{mut}) - E_{wt}(x_{wt})$ anti-correlates at $-0.43$. The anti-correlation is mechanistically expected: flattening a peaked distribution \emph{lowers} its negative log-likelihood at the minimum (entropy gain), so $\Delta E$ under this perturbation model measures distribution sharpness, not stability. Displacement, not $\Delta E$, is the usable response signal under flattening perturbations. \emph{Replication note:} a full 76-residue scan under the analytic-gradient protocol (300 steps, chain weight 10; \texttt{scripts/cpu\_tier3\_experiments.py}) gives displacement-at-residue $r = -0.20$, mean-displacement $r = +0.12$, and $\Delta E$ $r = -0.48$ vs.\ contact degree. The $\Delta E$ anti-correlation replicates; the displacement correlation does not --- it is protocol-sensitive and should not be claimed as a robust signal without true mutant potentials (Tier 3, GPU).
+
+\textbf{Three-way comparison (ubiquitin, self-consistency).} All three potentials extracted on GPU (Fast pLDDT $0.905$; large-single $0.506$; large-MSA $0.503$; MSA depth 16) and scored on the CPU pipeline against the large-MSA expected-distance matrix. Fast+$\alpha\Delta$ peaks at $\alpha = 0.5$ (corr $0.961$), above Fast alone ($0.955$) and matching large-single ($0.960$); the gate prior gives $\alpha \approx 0.35$. On this easy, high-confidence target the delta is small (mean $|\Delta| = 0.15$ logits) and the effect is correspondingly modest --- a pipeline smoke test, not the decisive experiment, which requires a hard low-pLDDT target with a deep MSA scored against post-cutoff experimental structures. \emph{Reference check:} scoring the same arms against the 1UBQ crystal C$\alpha$ trace (\texttt{DELTA\_REFERENCE\_CHECK.md}) reverses the $\alpha$ ordering: chirality-corrected RMSD is minimized at $\alpha = 1.0$ ($1.82$~\AA, matching large-MSA $1.83$~\AA; Fast alone $1.91$~\AA), and the self-consistency peak at $\alpha = 0.5$ does not survive ($2.06$~\AA). Raw RMSD is dominated by MDS handedness flips (mirror minima at $\sim\!10.8$~\AA{} with identical distance matrices); the chirality-blind distance-matrix correlation vs.\ crystal agrees with the corrected RMSD ($\alpha = 1.0$: $0.976$ $\approx$ large-MSA $0.977$).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Arm & Distmat corr & $R_g$ (\AA) & Seq-dist mean (\AA) \\
+\midrule
+Fast single-sequence & 0.955 & 11.80 & 5.39 \\
+Large single-sequence & 0.960 & 11.74 & 5.38 \\
+Large + MSA (reference) & 0.959 & 11.76 & 5.35 \\
+Fast + $0.5\Delta$ & \textbf{0.961} & 11.73 & 5.36 \\
+Fast + $1.0\Delta$ & 0.956 & 11.80 & 5.39 \\
+\bottomrule
+\end{tabular}
+\caption{Ubiquitin three-way comparison, scored against the large-MSA expected-distance matrix (self-consistency).}
+\end{table}
 
 \section{Compilation}
 \label{sec:compilation}
@@ -85,11 +106,12 @@ Following the CellSim contract, the energy minimization dynamics are to be compi
 \section{Limitations and next experiments}
 \label{sec:limitations}
 \begin{itemize}
-  \item \textbf{Single protein.} All results are ubiquitin self-consistency. No experimental-structure benchmark (TM-score/RMSD) has been run yet.
+  \item \textbf{Single protein.} All results are ubiquitin. Self-consistency scoring is supplemented by one experimental-structure check (1UBQ C$\alpha$ RMSD/correlation for the delta arms; pre-cutoff, so subject to the contamination caveat below). No post-cutoff benchmark has been run yet.
   \item \textbf{Bin calibration is inferred,} not read from the checkpoint. The affine fit from sequential geometry is principled but approximate; exact bin edges from the modeling code would remove this uncertainty.
-  \item \textbf{Flattening $\neq$ mutation.} True mutant potentials require per-mutation checkpoint forwards (GPU). The flattening protocol tests simulator mechanics only.
-  \item \textbf{Expansion bias.} Minima are $\sim\!20\%$ too expanded (Rg $13.9$ vs $11.5$~\AA{}). Stronger chain terms, excluded-volume repulsion, or Langevin sampling at finite temperature are candidate fixes.
-  \item \textbf{Post-cutoff validation (next).} Structures deposited after June 30, 2025 are uncontaminated test cases for this checkpoint variant. TM-score/RMSD of potential minima vs.\ those structures, plus mutation displacement vs.\ experimental $\Delta\Delta G$ (ProThermDB/SKEMPI), are the decisive experiments.
+  \item \textbf{Flattening $\neq$ mutation.} True mutant potentials require per-mutation checkpoint forwards (GPU). The flattening protocol tests simulator mechanics only. A synthetic ligand perturbation (attractive harmonic term at a surface pocket, residues 3--13) displaces pocket residues preferentially (mean $0.89$~\AA{} pocket vs.\ $0.75$~\AA{} global at weight $0.1$; $3.06$ vs.\ $2.72$~\AA{} at weight $1.0$), confirming the response machinery localizes perturbations, though the effect is modest at weak coupling.
+  \item \textbf{Expansion bias.} Minima are $\sim\!20\%$ too expanded (Rg $13.9$ vs $11.5$~\AA{}). CPU ablations (\texttt{scripts/cpu\_tier2\_experiments.py}): chain weight $0\to200$ moves Rg only $13.84\to13.42$~\AA{} (corr $0.94$--$0.96$ throughout); excluded-volume repulsion and Langevin noise are neutral. The bias lives in the potential's expected distances, not the minimizer --- random-init minimization collapses correlation to $0.45$ and chain-only init diverges, confirming MDS initialization carries the geometry. Bin-scale $0.85$ improves both corr ($0.955$) and Rg ($+14\%$), suggesting the affine calibration is slightly wide; exact bin edges would settle this.
+  \item \textbf{Post-cutoff validation (next).} Structures deposited after June 30, 2025 are uncontaminated test cases for this checkpoint variant. TM-score/RMSD of potential minima vs.\ those structures, plus mutation displacement vs.\ experimental $\Delta\Delta G$ (ProThermDB/SKEMPI), are the decisive experiments. The three-way MSA-delta comparison (Fast vs.\ Fast+$\Delta$ vs.\ large) on a hard low-pLDDT target with a deep MSA is the sharpest form of this test.
+  \item \textbf{GPU reliability.} On the development machine (shared RTX 4090), Fast-checkpoint forward passes crash natively (access violation) intermittently at all tested lengths, while the large checkpoint completed all passes. Post-cutoff runs need fp16/offload or a quieter GPU window; ubiquitin-scale results above are unaffected.
   \item \textbf{Contamination.} The checkpoint's PDB cutoff (June 2025) bounds memorization to pre-cutoff structures; post-cutoff evaluation (above) is the clean test. Pre-cutoff self-consistency (ubiquitin, PDB 1UBQ, 1990s) cannot distinguish extraction from memorization and is not claimed to.
 \end{itemize}
 
@@ -105,7 +127,7 @@ All experiments are scripts in the \texttt{esmfold2-simulator} repository:
   \item \texttt{src/esmfold2\_simulator/energy.py} --- PairwiseEnergy specification, minimization, chain terms.
   \item \texttt{src/esmfold2\_simulator/operator.py} --- DistogramPotential contract.
 \end{itemize}
-Tests: \texttt{python -m pytest tests/ -q} (8 passed). GPU runs require a CUDA-capable Python with \texttt{esm} and \texttt{transformers>=4.56}.
+Tests: \texttt{python -m pytest tests/ -q} (44 passed). GPU runs require a CUDA-capable Python with \texttt{esm} and \texttt{transformers>=4.56}.
 
 \begin{thebibliography}{9}
 \small

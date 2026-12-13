@@ -16,12 +16,20 @@ trace gates) run anywhere; this script is the only GPU-bound step.
 
 Usage:
     python scripts/extract_delta.py --sequence SEQ --msa PATH.a3m --out delta_out.npz
+
+Each pass runs in its own subprocess and is saved incrementally, so a
+failure in one pass never loses the others and VRAM is fully released
+between models. Defaults are light (1 loop, 5 sampling steps): the
+distogram logits come from the trunk, and the within-large-model delta
+is computed under identical settings for both arms.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -54,55 +62,119 @@ def _bins_from_model(model) -> np.ndarray:
     return np.linspace(2.0, 22.0, 64)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sequence", default=UBIQUITIN)
-    parser.add_argument("--msa", default=None, help="path to .a3m MSA file for the large model")
-    parser.add_argument("--out", default="delta_potentials.npz")
-    parser.add_argument("--num-loops", type=int, default=3)
-    parser.add_argument("--num-sampling-steps", type=int, default=50)
-    args = parser.parse_args()
+def _parse_a3m(text: str, query: str) -> list[str]:
+    """Parse .a3m rows aligned to the query (gaps/deletions stripped)."""
+    rows: list[str] = []
+    current: list[str] = []
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith(">"):
+            if current:
+                rows.append("".join(current))
+            current = []
+        elif line:
+            current.append(line)
+    if current:
+        rows.append("".join(current))
+    cleaned = []
+    for row in rows:
+        aligned = "".join(c for c in row if c not in "-.")
+        if len(aligned) == len(query):
+            cleaned.append(aligned)
+    if not cleaned:
+        raise ValueError("no .a3m rows align to the query length")
+    return cleaned
 
+
+def _run_pass(model_id: str, sequence: str, msa: str | None,
+              num_loops: int, num_sampling_steps: int, out_path: Path) -> None:
+    """One model, one forward pass, one file. Runs in this process when
+    invoked with --worker; the parent spawns it as a subprocess."""
     import torch
     from transformers.models.esmfold2.modeling_esmfold2 import EsmFold2Model
 
     if not torch.cuda.is_available():
         raise SystemExit("CUDA required for the ESMFold2 forward passes")
 
-    arrays: dict[str, np.ndarray] = {"sequence": np.asarray(args.sequence)}
+    model = EsmFold2Model.from_pretrained(model_id).eval().to("cuda")
+    from transformers.models.esmfold2.protein_utils import prepare_protein_features
 
-    fast = EsmFold2Model.from_pretrained(FAST_MODEL_ID).eval().to("cuda")
+    features = prepare_protein_features(sequence, device=model.device)
+    if msa:
+        # infer_protein always injects a depth-1 msa feature, so an MSA
+        # must replace that tensor and go through fold() directly.
+        rows = _parse_a3m(Path(msa).read_text(encoding="utf-8"), sequence)
+        res_type = features["res_type"][0]
+        vocab = {aa: int(res_type[i]) for i, aa in enumerate(sequence)}
+        unk = int(res_type[0])
+        msa_tensor = torch.stack([
+            torch.tensor([vocab.get(c, unk) for c in row], dtype=torch.long)
+            for row in rows
+        ]).to(model.device)
+        features["msa"] = msa_tensor.unsqueeze(0)
+        depth = msa_tensor.shape[0]
+        features["msa_attention_mask"] = torch.ones(1, depth, len(sequence), dtype=torch.bool, device=model.device)
+        features["has_deletion"] = torch.zeros(1, depth, len(sequence), dtype=torch.bool, device=model.device)
+        features["deletion_value"] = torch.zeros(1, depth, len(sequence), dtype=torch.float32, device=model.device)
     with torch.no_grad():
-        out_fast = fast.infer_protein(
-            args.sequence, num_loops=args.num_loops,
-            num_sampling_steps=args.num_sampling_steps,
-        )
-    arrays["logits_fast"] = _distogram(out_fast)
-    arrays["bins"] = _bins_from_model(fast)
-    arrays["plddt_fast"] = out_fast["plddt"].detach().cpu().numpy()
-    del fast
-    torch.cuda.empty_cache()
+        output = model.fold(**features, num_loops=num_loops,
+                            num_sampling_steps=num_sampling_steps)
+    arrays = {
+        "logits": _distogram(output),
+        "bins": _bins_from_model(model),
+        "plddt": output["plddt"].detach().cpu().numpy(),
+    }
+    np.savez_compressed(out_path, **arrays)
+    print(f"wrote {out_path}: logits {arrays['logits'].shape}, "
+          f"plddt mean {float(arrays['plddt'].mean()):.4f}", flush=True)
 
-    large = EsmFold2Model.from_pretrained(LARGE_MODEL_ID).eval().to("cuda")
-    with torch.no_grad():
-        out_single = large.infer_protein(
-            args.sequence, num_loops=args.num_loops,
-            num_sampling_steps=args.num_sampling_steps,
-        )
-        arrays["logits_large_single"] = _distogram(out_single)
-        arrays["plddt_large_single"] = out_single["plddt"].detach().cpu().numpy()
-        if args.msa:
-            msa_text = Path(args.msa).read_text(encoding="utf-8")
-            out_msa = large.infer_protein(
-                args.sequence, msa=msa_text, num_loops=args.num_loops,
-                num_sampling_steps=args.num_sampling_steps,
-            )
-            arrays["logits_large_msa"] = _distogram(out_msa)
-            arrays["plddt_large_msa"] = out_msa["plddt"].detach().cpu().numpy()
-            arrays["msa_delta"] = arrays["logits_large_msa"] - arrays["logits_large_single"]
-    del large
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sequence", default=UBIQUITIN)
+    parser.add_argument("--msa", default=None, help="path to .a3m MSA file for the large model")
+    parser.add_argument("--out", default="delta_potentials.npz")
+    parser.add_argument("--num-loops", type=int, default=1)
+    parser.add_argument("--num-sampling-steps", type=int, default=5)
+    parser.add_argument("--worker", default=None,
+                        help="internal: run a single pass (model_id|msa|out.npz)")
+    args = parser.parse_args()
+
+    if args.worker:
+        model_id, msa, out_path = args.worker.split("|", 2)
+        _run_pass(model_id, args.sequence, msa or None,
+                  args.num_loops, args.num_sampling_steps, Path(out_path))
+        return
 
     out = Path(args.out)
+    workdir = out.with_suffix(".parts")
+    workdir.mkdir(exist_ok=True)
+    passes = [
+        ("fast", FAST_MODEL_ID, None),
+        ("large_single", LARGE_MODEL_ID, None),
+    ]
+    if args.msa:
+        passes.append(("large_msa", LARGE_MODEL_ID, args.msa))
+
+    arrays: dict[str, np.ndarray] = {"sequence": np.asarray(args.sequence)}
+    for name, model_id, msa in passes:
+        part = workdir / f"{name}.npz"
+        if not part.exists():
+            cmd = [sys.executable, "-u", str(Path(__file__).resolve()),
+                   "--sequence", args.sequence,
+                   "--num-loops", str(args.num_loops),
+                   "--num-sampling-steps", str(args.num_sampling_steps),
+                   "--worker", f"{model_id}|{msa or ''}|{part}"]
+            print(f"pass {name}: {' '.join(cmd)}", flush=True)
+            subprocess.run(cmd, check=True)
+        data = np.load(part)
+        arrays[f"logits_{name}"] = data["logits"]
+        arrays[f"plddt_{name}"] = data["plddt"]
+        if name == "fast":
+            arrays["bins"] = data["bins"]
+    if "logits_large_msa" in arrays:
+        arrays["msa_delta"] = arrays["logits_large_msa"] - arrays["logits_large_single"]
+
     np.savez_compressed(out, **arrays)
     print(f"wrote {out}")
     for key, value in arrays.items():

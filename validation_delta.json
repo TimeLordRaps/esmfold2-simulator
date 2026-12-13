@@ -1,0 +1,55 @@
+{
+  "msa_depth": 16,
+  "arms": {
+    "fast_single": {
+      "radius_of_gyration": 11.796257112621412,
+      "seq_distance_mean": 5.390969303851977,
+      "seq_distance_std": 0.4501381912418267,
+      "distmat_corr_vs_expected": 0.955378400709423
+    },
+    "large_single": {
+      "radius_of_gyration": 11.740262131925236,
+      "seq_distance_mean": 5.376900260162642,
+      "seq_distance_std": 0.46159823588000287,
+      "distmat_corr_vs_expected": 0.9603714861584624
+    },
+    "large_msa": {
+      "radius_of_gyration": 11.762098927644065,
+      "seq_distance_mean": 5.347260861789478,
+      "seq_distance_std": 0.6278656899904695,
+      "distmat_corr_vs_expected": 0.9585928652847114
+    },
+    "fast_plus_delta_a0": {
+      "radius_of_gyration": 11.796257112621412,
+      "seq_distance_mean": 5.390969303851977,
+      "seq_distance_std": 0.4501381912418267,
+      "distmat_corr_vs_expected": 0.955378400709423
+    },
+    "fast_plus_delta_a0.25": {
+      "radius_of_gyration": 11.774318879968673,
+      "seq_distance_mean": 5.38632045826814,
+      "seq_distance_std": 0.45015696994626453,
+      "distmat_corr_vs_expected": 0.957102166459233
+    },
+    "fast_plus_delta_a0.5": {
+      "radius_of_gyration": 11.726361757285563,
+      "seq_distance_mean": 5.364692365564869,
+      "seq_distance_std": 0.5302269186452107,
+      "distmat_corr_vs_expected": 0.9606211614682096
+    },
+    "fast_plus_delta_a0.75": {
+      "radius_of_gyration": 11.766807594698873,
+      "seq_distance_mean": 5.393142722557609,
+      "seq_distance_std": 0.4483948838627784,
+      "distmat_corr_vs_expected": 0.9575388658969295
+    },
+    "fast_plus_delta_a1": {
+      "radius_of_gyration": 11.795293793323774,
+      "seq_distance_mean": 5.388267419849159,
+      "seq_distance_std": 0.4471949465353282,
+      "distmat_corr_vs_expected": 0.9556045194283862
+    }
+  },
+  "gate_alpha_prior": 0.3503500120980399,
+  "wall_seconds": 38.3
+}

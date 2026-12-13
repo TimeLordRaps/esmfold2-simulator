@@ -1,0 +1,27 @@
+{
+  "mutation_scan": {
+    "r_disp_at_residue_vs_contact": -0.202,
+    "r_mean_disp_vs_contact": 0.122,
+    "r_dE_vs_contact": -0.478,
+    "mean_disp_at_residue": 0.486,
+    "mean_global_disp": 0.157
+  },
+  "ligand": {
+    "w0.1": {
+      "pocket_mean_disp": 0.892,
+      "global_mean_disp": 0.75,
+      "pocket_max_disp": 1.05
+    },
+    "w1": {
+      "pocket_mean_disp": 3.064,
+      "global_mean_disp": 2.715,
+      "pocket_max_disp": 3.698
+    }
+  },
+  "probe_local": {
+    "plddt": "(32, 76)",
+    "ptm": "(32,)",
+    "distogram_logits": "(1, 76, 76, 64)"
+  },
+  "wall_seconds": 172.7
+}
