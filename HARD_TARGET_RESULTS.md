@@ -49,11 +49,38 @@ Fast arms on 10FS: Fast 0.436 → Fast+Δ0.5 0.435 → Fast+Δ1.0 0.409.
    checkpoint's diffusion sampler provides and local minimization
    cannot.
 
+## UniRef30 rerun: deeper MSAs change nothing
+
+The 103GB UniRef30 tarball was streamed (parallel range chunks,
+length-filtered 30–400aa and deduped on the fly; 119M sequences
+captured before disk limits stopped the stream at ~55%; a 50M-record
+subset was indexed). MSAs rebuilt against this DB (depths: 257 capped
+for seven targets, 227 for 10BR vs Swiss-Prot 8, 102 for 10ED vs 1):
+
+| PDB | SP depth | UR depth | TM single | TM MSA (SP) | TM MSA (UR) |
+|---|---|---|---|---|---|
+| 10FS | 159 | 257 | 0.435 | 0.431 | 0.416 |
+| 10DT | 158 | 257 | 0.426 | 0.357 | 0.387 |
+| 10FJ | 37 | 257 | 0.416 | 0.352 | 0.360 |
+| 10GA | 159 | 257 | 0.418 | 0.367 | 0.372 |
+| 10FV | 158 | 257 | 0.376 | 0.354 | 0.357 |
+| 10BR | 8 | 227 | 0.333 | 0.278 | 0.242 |
+| 10ED | 1 | 102 | 0.089 | 0.099 | 0.089 |
+| 10GJ | 223 | 257 | 0.087 | 0.073 | 0.085 |
+| 10CZ | 92 | 257 | 0.877 | 0.875 | 0.877 |
+
+Mean ΔTM (MSA − single) over the eight failures: Swiss-Prot −0.0341,
+UniRef30 −0.0342 — identical. Expected-distance accuracy is likewise
+unchanged (e.g. 10DT 0.777 single / 0.787 UniRef-MSA vs 0.791
+Swiss-Prot-MSA). **MSA depth is not the limiting factor** for these
+failures at any depth tested (1–257); the bound above is a property
+of the potentials/minimization, not of MSA construction. Raw data:
+`uniref_hard_results.json`; harness: `scripts/uniref_hard_test.py`.
+
 ## Caveats
 
-- MSAs are Swiss-Prot-limited (local builder); deeper UniRef30 MSAs
-  might change expected accuracy marginally, but the single-vs-MSA
-  equality at depth 159–223 suggests saturation.
+- MSAs are Swiss-Prot-limited in the main table (local builder);
+  the UniRef30 rerun above removes that caveat for these targets.
 - Fast+Δ measured on one target (10FS) due to Fast forward cost
   (~30 min/entry at L≈170 on the shared GPU); the large-only arms
   bound the same question because Δ approximates the MSA potential.

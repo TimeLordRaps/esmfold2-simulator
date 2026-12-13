@@ -37,19 +37,22 @@ _aligner.open_gap_score = -11
 _aligner.extend_gap_score = -1
 
 
-def _load_sprot():
+def _load_sprot(wanted=None):
+    """Load fasta sequences by ID. With ``wanted`` (set of IDs), only those
+    sequences are kept — required for large DBs (UniRef30 subset) where
+    loading every sequence would exhaust RAM."""
     seqs = {}
     name = None
     buf = []
     for line in open(SPROT_FASTA):
         if line.startswith(">"):
-            if name:
+            if name and (wanted is None or name in wanted):
                 seqs[name] = "".join(buf)
             name = line[1:].split("|")[1] if "|" in line[1:] else line[1:].split()[0]
             buf = []
         else:
             buf.append(line.strip())
-    if name:
+    if name and (wanted is None or name in wanted):
         seqs[name] = "".join(buf)
     return seqs
 
@@ -74,7 +77,7 @@ def build_msa(query: str, tag: str, max_hits: int = 256, evalue: float = 1e-3) -
         if len(f) >= 3 and float(f[2]) <= evalue:
             hits.append(f[1])
     hits = hits[:max_hits]
-    sprot = _load_sprot()
+    sprot = _load_sprot(wanted=set(hits))
     rows = [query]
     for acc in hits:
         hseq = sprot.get(acc)
