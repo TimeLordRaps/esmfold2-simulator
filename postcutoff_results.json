@@ -1,0 +1,58 @@
+{
+  "10AF": {
+    "id": "10AF",
+    "length": 179,
+    "chain": "A",
+    "tm_direct": 0.2349,
+    "tm_best_chirality": 0.2349,
+    "rmsd_direct": 12.731,
+    "rmsd_chirality_corrected": 12.731,
+    "distmat_corr_vs_crystal": 0.3734,
+    "rg_pred": 16.84,
+    "rg_true": 14.33,
+    "wall_seconds": 55.2,
+    "protocol": "large Cutoff2025, bf16 trunk-only (num_loops=1), affine bins, MDS+minimize_fast(chain10, Adam, 800 steps)"
+  },
+  "10BH": {
+    "id": "10BH",
+    "length": 123,
+    "chain": "H",
+    "tm_direct": 0.2223,
+    "tm_best_chirality": 0.7288,
+    "rmsd_direct": 13.589,
+    "rmsd_chirality_corrected": 3.316,
+    "distmat_corr_vs_crystal": 0.973,
+    "rg_pred": 15.8,
+    "rg_true": 14.13,
+    "wall_seconds": 27.8,
+    "protocol": "large Cutoff2025, bf16 trunk-only (num_loops=1), affine bins, MDS+minimize_fast(chain10, Adam, 800 steps)"
+  },
+  "10BI": {
+    "id": "10BI",
+    "length": 123,
+    "chain": "A",
+    "tm_direct": 0.7168,
+    "tm_best_chirality": 0.7168,
+    "rmsd_direct": 3.349,
+    "rmsd_chirality_corrected": 3.349,
+    "distmat_corr_vs_crystal": 0.9761,
+    "rg_pred": 16.08,
+    "rg_true": 14.25,
+    "wall_seconds": 28.2,
+    "protocol": "large Cutoff2025, bf16 trunk-only (num_loops=1), affine bins, MDS+minimize_fast(chain10, Adam, 800 steps)"
+  },
+  "10CW": {
+    "id": "10CW",
+    "length": 179,
+    "chain": "B",
+    "tm_direct": 0.1402,
+    "tm_best_chirality": 0.2904,
+    "rmsd_direct": 16.238,
+    "rmsd_chirality_corrected": 12.77,
+    "distmat_corr_vs_crystal": 0.5164,
+    "rg_pred": 17.83,
+    "rg_true": 14.97,
+    "wall_seconds": 50.0,
+    "protocol": "large Cutoff2025, bf16 trunk-only (num_loops=1), affine bins, MDS+minimize_fast(chain10, Adam, 800 steps)"
+  }
+}
