@@ -9,3 +9,5 @@ build/
 probe_output.npz
 
 *.log
+
+postcutoff_work/

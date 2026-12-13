@@ -6,10 +6,16 @@ sequences from the Swiss-Prot fasta -> Biopython pairwise alignment of
 each hit to the query -> projection onto query coordinates -> a3m rows
 (query first, '-' gaps, length == len(query)).
 
-Paths via env: ESM_MMSEQS_BIN, ESM_SPROT_DB, ESM_SPROT_FASTA (defaults
-point at the development machine's session cache). The database is
-built once with `mmseqs createdb uniprot_sprot.fasta sprotdb` from
-https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.fasta.gz
+Paths via env: ESM_MMSEQS_BIN, ESM_SPROT_DB, ESM_SPROT_FASTA. Defaults
+are repo-local under postcutoff_work/ (gitignored; ~600 MB). One-time
+setup (no accounts or API keys anywhere in this pipeline):
+  1. Download mmseqs2 Windows build (mmseqs-win64.zip from
+     https://github.com/soedinglab/MMseqs2/releases) and extract to
+     postcutoff_work/mmseqs/ (expects mmseqs/bin/mmseqs.exe inside).
+  2. Download Swiss-Prot fasta from
+     https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.fasta.gz
+     to postcutoff_work/uniprot_sprot.fasta (gunzip it).
+  3. `mmseqs createdb uniprot_sprot.fasta sprotdb` in postcutoff_work/.
 """
 import os
 import subprocess
@@ -18,9 +24,8 @@ from pathlib import Path
 
 from Bio import Align
 
-SESSION = Path(os.environ.get(
-    "ESM_MSA_WORKDIR",
-    r"C:\Users\tyler\.copilot\session-state\f7e38fd8-67d4-40d6-9272-8d40d4a3f5ad"))
+REPO = Path(__file__).resolve().parents[1]
+SESSION = Path(os.environ.get("ESM_MSA_WORKDIR", str(REPO / "postcutoff_work")))
 MM = Path(os.environ.get("ESM_MMSEQS_BIN", str(SESSION / "mmseqs" / "mmseqs" / "bin" / "mmseqs.exe")))
 SPROT_DB = Path(os.environ.get("ESM_SPROT_DB", str(SESSION / "sprotdb")))
 SPROT_FASTA = Path(os.environ.get("ESM_SPROT_FASTA", str(SESSION / "uniprot_sprot.fasta")))

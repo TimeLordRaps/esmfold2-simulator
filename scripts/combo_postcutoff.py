@@ -5,8 +5,9 @@ Resumable: per-entry logits npz + result JSON saved incrementally.
 
 Model locations via env ESM_FAST_PATH / ESM_LARGE_PATH (local snapshot
 dirs or HF ids). MSAs prebuilt by scripts/msa_builder.py into
-<workdir>/<PDB>.a3m (ESM_MSA_WORKDIR, default: session cache).
-Results: COMBO_RESULTS.md / postcutoff_combo_results.json.
+<workdir>/<PDB>.a3m (ESM_MSA_WORKDIR, default: repo-local
+postcutoff_work/). Fully local: no accounts, API keys, or hosted
+services. Results: COMBO_RESULTS.md / postcutoff_combo_results.json.
 """
 import json
 import os
@@ -29,7 +30,7 @@ from msa_builder import build_msa
 
 SESSION = Path(os.environ.get(
     "ESM_MSA_WORKDIR",
-    r"C:\Users\tyler\.copilot\session-state\f7e38fd8-67d4-40d6-9272-8d40d4a3f5ad"))
+    str(Path(__file__).resolve().parents[1] / "postcutoff_work")))
 OUTDIR = SESSION / "combo_entries"
 OUTDIR.mkdir(parents=True, exist_ok=True)
 FAST_PATH = os.environ.get("ESM_FAST_PATH", "biohub/ESMFold2.1-Fast-Cutoff2025")
