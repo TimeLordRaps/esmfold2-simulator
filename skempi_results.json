@@ -1,0 +1,449 @@
+{
+  "1BRS_e1": {
+    "pdb": "1BRS",
+    "entity": 1,
+    "length": 110,
+    "n_mutations": 20,
+    "mutations": [
+      {
+        "mutation": "DA54A",
+        "pos": 54,
+        "wt": "D",
+        "mut": "A",
+        "ddg_exp": -3.717,
+        "location": "INT",
+        "dE_fixed": -194.558,
+        "dE_relaxed": -525.786,
+        "displacement_rmsd": 0.428
+      },
+      {
+        "mutation": "EA60A",
+        "pos": 60,
+        "wt": "E",
+        "mut": "A",
+        "ddg_exp": -1.363,
+        "location": "RIM",
+        "dE_fixed": 31.005,
+        "dE_relaxed": -63.612,
+        "displacement_rmsd": 0.153
+      },
+      {
+        "mutation": "WA35F",
+        "pos": 35,
+        "wt": "W",
+        "mut": "F",
+        "ddg_exp": 5.889,
+        "location": "SUP",
+        "dE_fixed": -666.559,
+        "dE_relaxed": -720.766,
+        "displacement_rmsd": 0.238
+      },
+      {
+        "mutation": "EA73Q",
+        "pos": 73,
+        "wt": "E",
+        "mut": "Q",
+        "ddg_exp": 6.073,
+        "location": "SUP",
+        "dE_fixed": 290.74,
+        "dE_relaxed": 121.472,
+        "displacement_rmsd": 0.179
+      },
+      {
+        "mutation": "EA73W",
+        "pos": 73,
+        "wt": "E",
+        "mut": "W",
+        "ddg_exp": 6.931,
+        "location": "SUP",
+        "dE_fixed": 205.539,
+        "dE_relaxed": 22.967,
+        "displacement_rmsd": 0.267
+      },
+      {
+        "mutation": "EA73F",
+        "pos": 73,
+        "wt": "E",
+        "mut": "F",
+        "ddg_exp": 9.348,
+        "location": "SUP",
+        "dE_fixed": 881.752,
+        "dE_relaxed": 701.88,
+        "displacement_rmsd": 0.184
+      },
+      {
+        "mutation": "EA73A",
+        "pos": 73,
+        "wt": "E",
+        "mut": "A",
+        "ddg_exp": 9.818,
+        "location": "SUP",
+        "dE_fixed": 769.287,
+        "dE_relaxed": 537.895,
+        "displacement_rmsd": 0.221
+      },
+      {
+        "mutation": "EA73Y",
+        "pos": 73,
+        "wt": "E",
+        "mut": "Y",
+        "ddg_exp": 10.095,
+        "location": "SUP",
+        "dE_fixed": 773.043,
+        "dE_relaxed": 565.499,
+        "displacement_rmsd": 0.211
+      },
+      {
+        "mutation": "RA59K",
+        "pos": 59,
+        "wt": "R",
+        "mut": "K",
+        "ddg_exp": 10.406,
+        "location": "COR",
+        "dE_fixed": -134.859,
+        "dE_relaxed": -227.803,
+        "displacement_rmsd": 0.163
+      },
+      {
+        "mutation": "EA73C",
+        "pos": 73,
+        "wt": "E",
+        "mut": "C",
+        "ddg_exp": 10.576,
+        "location": "SUP",
+        "dE_fixed": 463.01,
+        "dE_relaxed": 329.345,
+        "displacement_rmsd": 0.172
+      },
+      {
+        "mutation": "EA73S",
+        "pos": 73,
+        "wt": "E",
+        "mut": "S",
+        "ddg_exp": 12.59,
+        "location": "SUP",
+        "dE_fixed": 518.642,
+        "dE_relaxed": 314.569,
+        "displacement_rmsd": 0.22
+      },
+      {
+        "mutation": "NA58A",
+        "pos": 58,
+        "wt": "N",
+        "mut": "A",
+        "ddg_exp": 12.824,
+        "location": "SUP",
+        "dE_fixed": -1143.396,
+        "dE_relaxed": -1190.718,
+        "displacement_rmsd": 0.231
+      },
+      {
+        "mutation": "HA102Q",
+        "pos": 102,
+        "wt": "H",
+        "mut": "Q",
+        "ddg_exp": 19.031,
+        "location": "COR",
+        "dE_fixed": -40.269,
+        "dE_relaxed": -183.412,
+        "displacement_rmsd": 0.179
+      },
+      {
+        "mutation": "HA102D",
+        "pos": 102,
+        "wt": "H",
+        "mut": "D",
+        "ddg_exp": 19.031,
+        "location": "COR",
+        "dE_fixed": 347.482,
+        "dE_relaxed": 148.945,
+        "displacement_rmsd": 0.203
+      },
+      {
+        "mutation": "RA59A",
+        "pos": 59,
+        "wt": "R",
+        "mut": "A",
+        "ddg_exp": 21.937,
+        "location": "COR",
+        "dE_fixed": -130.952,
+        "dE_relaxed": -207.824,
+        "displacement_rmsd": 0.161
+      },
+      {
+        "mutation": "KA27A",
+        "pos": 27,
+        "wt": "K",
+        "mut": "A",
+        "ddg_exp": 22.504,
+        "location": "COR",
+        "dE_fixed": -382.141,
+        "dE_relaxed": -419.214,
+        "displacement_rmsd": 0.19
+      },
+      {
+        "mutation": "RA83Q",
+        "pos": 83,
+        "wt": "R",
+        "mut": "Q",
+        "ddg_exp": 22.667,
+        "location": "COR",
+        "dE_fixed": -698.14,
+        "dE_relaxed": -736.654,
+        "displacement_rmsd": 0.172
+      },
+      {
+        "mutation": "RA87A",
+        "pos": 87,
+        "wt": "R",
+        "mut": "A",
+        "ddg_exp": 23.272,
+        "location": "SUP",
+        "dE_fixed": -955.516,
+        "dE_relaxed": -1048.695,
+        "displacement_rmsd": 0.206
+      },
+      {
+        "mutation": "HA102A",
+        "pos": 102,
+        "wt": "H",
+        "mut": "A",
+        "ddg_exp": 25.703,
+        "location": "COR",
+        "dE_fixed": 562.366,
+        "dE_relaxed": 399.617,
+        "displacement_rmsd": 0.162
+      },
+      {
+        "mutation": "HA102G",
+        "pos": 102,
+        "wt": "H",
+        "mut": "G",
+        "ddg_exp": 28.526,
+        "location": "COR",
+        "dE_fixed": 1021.602,
+        "dE_relaxed": 673.273,
+        "displacement_rmsd": 0.238
+      }
+    ],
+    "wall_seconds": 241.1
+  },
+  "1R0R_e2": {
+    "pdb": "1R0R",
+    "entity": 2,
+    "length": 51,
+    "n_mutations": 19,
+    "mutations": [
+      {
+        "mutation": "LI18C",
+        "pos": 18,
+        "wt": "L",
+        "mut": "C",
+        "ddg_exp": -5.555,
+        "location": "COR",
+        "dE_fixed": -109.69,
+        "dE_relaxed": -100.333,
+        "displacement_rmsd": 0.14
+      },
+      {
+        "mutation": "LI18M",
+        "pos": 18,
+        "wt": "L",
+        "mut": "M",
+        "ddg_exp": -2.13,
+        "location": "COR",
+        "dE_fixed": -8.757,
+        "dE_relaxed": -21.762,
+        "displacement_rmsd": 0.158
+      },
+      {
+        "mutation": "NI28S",
+        "pos": 28,
+        "wt": "N",
+        "mut": "S",
+        "ddg_exp": -0.272,
+        "location": "SUR",
+        "dE_fixed": -127.153,
+        "dE_relaxed": -132.7,
+        "displacement_rmsd": 0.211
+      },
+      {
+        "mutation": "LI18T",
+        "pos": 18,
+        "wt": "L",
+        "mut": "T",
+        "ddg_exp": 0.659,
+        "location": "COR",
+        "dE_fixed": -100.08,
+        "dE_relaxed": -101.991,
+        "displacement_rmsd": 0.181
+      },
+      {
+        "mutation": "LI18A",
+        "pos": 18,
+        "wt": "L",
+        "mut": "A",
+        "ddg_exp": 1.298,
+        "location": "COR",
+        "dE_fixed": -87.746,
+        "dE_relaxed": -92.103,
+        "displacement_rmsd": 0.179
+      },
+      {
+        "mutation": "LI18Y",
+        "pos": 18,
+        "wt": "L",
+        "mut": "Y",
+        "ddg_exp": 1.844,
+        "location": "COR",
+        "dE_fixed": 23.091,
+        "dE_relaxed": 2.813,
+        "displacement_rmsd": 0.227
+      },
+      {
+        "mutation": "LI18Q",
+        "pos": 18,
+        "wt": "L",
+        "mut": "Q",
+        "ddg_exp": 2.35,
+        "location": "COR",
+        "dE_fixed": -98.23,
+        "dE_relaxed": -88.792,
+        "displacement_rmsd": 0.149
+      },
+      {
+        "mutation": "LI18H",
+        "pos": 18,
+        "wt": "L",
+        "mut": "H",
+        "ddg_exp": 2.35,
+        "location": "COR",
+        "dE_fixed": 2.657,
+        "dE_relaxed": -10.747,
+        "displacement_rmsd": 0.176
+      },
+      {
+        "mutation": "LI18F",
+        "pos": 18,
+        "wt": "L",
+        "mut": "F",
+        "ddg_exp": 2.546,
+        "location": "COR",
+        "dE_fixed": -6.225,
+        "dE_relaxed": -4.262,
+        "displacement_rmsd": 0.138
+      },
+      {
+        "mutation": "LI18N",
+        "pos": 18,
+        "wt": "L",
+        "mut": "N",
+        "ddg_exp": 6.191,
+        "location": "COR",
+        "dE_fixed": -94.146,
+        "dE_relaxed": -87.542,
+        "displacement_rmsd": 0.12
+      },
+      {
+        "mutation": "LI18W",
+        "pos": 18,
+        "wt": "L",
+        "mut": "W",
+        "ddg_exp": 6.288,
+        "location": "COR",
+        "dE_fixed": -13.281,
+        "dE_relaxed": -45.737,
+        "displacement_rmsd": 0.348
+      },
+      {
+        "mutation": "LI18S",
+        "pos": 18,
+        "wt": "L",
+        "mut": "S",
+        "ddg_exp": 6.483,
+        "location": "COR",
+        "dE_fixed": -123.939,
+        "dE_relaxed": -113.444,
+        "displacement_rmsd": 0.17
+      },
+      {
+        "mutation": "LI18V",
+        "pos": 18,
+        "wt": "L",
+        "mut": "V",
+        "ddg_exp": 8.898,
+        "location": "COR",
+        "dE_fixed": -39.378,
+        "dE_relaxed": -34.304,
+        "displacement_rmsd": 0.133
+      },
+      {
+        "mutation": "LI18E",
+        "pos": 18,
+        "wt": "L",
+        "mut": "E",
+        "ddg_exp": 8.984,
+        "location": "COR",
+        "dE_fixed": -110.174,
+        "dE_relaxed": -108.141,
+        "displacement_rmsd": 0.195
+      },
+      {
+        "mutation": "LI18G",
+        "pos": 18,
+        "wt": "L",
+        "mut": "G",
+        "ddg_exp": 9.708,
+        "location": "COR",
+        "dE_fixed": -106.745,
+        "dE_relaxed": -139.629,
+        "displacement_rmsd": 0.335
+      },
+      {
+        "mutation": "LI18R",
+        "pos": 18,
+        "wt": "L",
+        "mut": "R",
+        "ddg_exp": 12.111,
+        "location": "COR",
+        "dE_fixed": -92.538,
+        "dE_relaxed": -103.247,
+        "displacement_rmsd": 0.309
+      },
+      {
+        "mutation": "LI18I",
+        "pos": 18,
+        "wt": "L",
+        "mut": "I",
+        "ddg_exp": 13.426,
+        "location": "COR",
+        "dE_fixed": 11.238,
+        "dE_relaxed": -5.898,
+        "displacement_rmsd": 0.158
+      },
+      {
+        "mutation": "LI18K",
+        "pos": 18,
+        "wt": "L",
+        "mut": "K",
+        "ddg_exp": 13.803,
+        "location": "COR",
+        "dE_fixed": -68.648,
+        "dE_relaxed": -82.948,
+        "displacement_rmsd": 0.243
+      },
+      {
+        "mutation": "LI18D",
+        "pos": 18,
+        "wt": "L",
+        "mut": "D",
+        "ddg_exp": 18.729,
+        "location": "COR",
+        "dE_fixed": -128.748,
+        "dE_relaxed": -127.619,
+        "displacement_rmsd": 0.22
+      }
+    ],
+    "wall_seconds": 64.6
+  }
+}
