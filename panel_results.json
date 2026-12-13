@@ -1,0 +1,247 @@
+{
+  "1CRN": {
+    "id": "1CRN",
+    "length": 46,
+    "chain": "A",
+    "msa_depth": 12,
+    "arms": {
+      "fast_single": {
+        "tm_direct": 0.1456,
+        "tm_best_chirality": 0.1456,
+        "rmsd_chirality_corrected": 7.923,
+        "distmat_corr_vs_crystal": 0.5293,
+        "rg_pred": 9.82,
+        "rg_true": 9.68
+      },
+      "large_single": {
+        "tm_direct": 0.1554,
+        "tm_best_chirality": 0.2078,
+        "rmsd_chirality_corrected": 6.39,
+        "distmat_corr_vs_crystal": 0.6677,
+        "rg_pred": 10.05,
+        "rg_true": 9.68
+      },
+      "large_msa": {
+        "tm_direct": 0.6469,
+        "tm_best_chirality": 0.6469,
+        "rmsd_chirality_corrected": 1.934,
+        "distmat_corr_vs_crystal": 0.9787,
+        "rg_pred": 10.73,
+        "rg_true": 9.68
+      },
+      "fast_plus_delta_a0.5": {
+        "tm_direct": 0.265,
+        "tm_best_chirality": 0.6452,
+        "rmsd_chirality_corrected": 1.926,
+        "distmat_corr_vs_crystal": 0.9822,
+        "rg_pred": 10.68,
+        "rg_true": 9.68
+      },
+      "fast_plus_delta_a1": {
+        "tm_direct": 0.6442,
+        "tm_best_chirality": 0.6442,
+        "rmsd_chirality_corrected": 1.938,
+        "distmat_corr_vs_crystal": 0.9805,
+        "rg_pred": 10.69,
+        "rg_true": 9.68
+      }
+    },
+    "wall_seconds": 73.7
+  },
+  "1HHO": {
+    "id": "1HHO",
+    "length": 141,
+    "chain": "A",
+    "msa_depth": 257,
+    "arms": {
+      "fast_single": {
+        "tm_direct": 0.8784,
+        "tm_best_chirality": 0.8784,
+        "rmsd_chirality_corrected": 1.771,
+        "distmat_corr_vs_crystal": 0.9907,
+        "rg_pred": 15.4,
+        "rg_true": 14.32
+      },
+      "large_single": {
+        "tm_direct": 0.2625,
+        "tm_best_chirality": 0.8766,
+        "rmsd_chirality_corrected": 1.797,
+        "distmat_corr_vs_crystal": 0.9903,
+        "rg_pred": 15.36,
+        "rg_true": 14.32
+      },
+      "large_msa": {
+        "tm_direct": 0.2632,
+        "tm_best_chirality": 0.8781,
+        "rmsd_chirality_corrected": 1.795,
+        "distmat_corr_vs_crystal": 0.9904,
+        "rg_pred": 15.33,
+        "rg_true": 14.32
+      },
+      "fast_plus_delta_a0.5": {
+        "tm_direct": 0.8829,
+        "tm_best_chirality": 0.8829,
+        "rmsd_chirality_corrected": 1.709,
+        "distmat_corr_vs_crystal": 0.9912,
+        "rg_pred": 15.36,
+        "rg_true": 14.32
+      },
+      "fast_plus_delta_a1": {
+        "tm_direct": 0.8845,
+        "tm_best_chirality": 0.8845,
+        "rmsd_chirality_corrected": 1.697,
+        "distmat_corr_vs_crystal": 0.9911,
+        "rg_pred": 15.34,
+        "rg_true": 14.32
+      }
+    },
+    "wall_seconds": 134.4
+  },
+  "1MBD": {
+    "id": "1MBD",
+    "length": 153,
+    "chain": "A",
+    "msa_depth": 138,
+    "arms": {
+      "fast_single": {
+        "tm_direct": 0.9108,
+        "tm_best_chirality": 0.9108,
+        "rmsd_chirality_corrected": 1.51,
+        "distmat_corr_vs_crystal": 0.9921,
+        "rg_pred": 16.02,
+        "rg_true": 15.23
+      },
+      "large_single": {
+        "tm_direct": 0.2962,
+        "tm_best_chirality": 0.9105,
+        "rmsd_chirality_corrected": 1.49,
+        "distmat_corr_vs_crystal": 0.9916,
+        "rg_pred": 15.97,
+        "rg_true": 15.23
+      },
+      "large_msa": {
+        "tm_direct": 0.2982,
+        "tm_best_chirality": 0.8992,
+        "rmsd_chirality_corrected": 1.625,
+        "distmat_corr_vs_crystal": 0.99,
+        "rg_pred": 15.97,
+        "rg_true": 15.23
+      },
+      "fast_plus_delta_a0.5": {
+        "tm_direct": 0.2973,
+        "tm_best_chirality": 0.9066,
+        "rmsd_chirality_corrected": 1.551,
+        "distmat_corr_vs_crystal": 0.9914,
+        "rg_pred": 16.01,
+        "rg_true": 15.23
+      },
+      "fast_plus_delta_a1": {
+        "tm_direct": 0.2992,
+        "tm_best_chirality": 0.9005,
+        "rmsd_chirality_corrected": 1.612,
+        "distmat_corr_vs_crystal": 0.9905,
+        "rg_pred": 16.0,
+        "rg_true": 15.23
+      }
+    },
+    "wall_seconds": 155.7
+  },
+  "1PGB": {
+    "id": "1PGB",
+    "length": 56,
+    "chain": "A",
+    "msa_depth": 3,
+    "arms": {
+      "fast_single": {
+        "tm_direct": 0.6602,
+        "tm_best_chirality": 0.6602,
+        "rmsd_chirality_corrected": 2.068,
+        "distmat_corr_vs_crystal": 0.9871,
+        "rg_pred": 11.88,
+        "rg_true": 10.27
+      },
+      "large_single": {
+        "tm_direct": 0.6865,
+        "tm_best_chirality": 0.6865,
+        "rmsd_chirality_corrected": 1.916,
+        "distmat_corr_vs_crystal": 0.9898,
+        "rg_pred": 11.86,
+        "rg_true": 10.27
+      },
+      "large_msa": {
+        "tm_direct": 0.6952,
+        "tm_best_chirality": 0.6952,
+        "rmsd_chirality_corrected": 1.863,
+        "distmat_corr_vs_crystal": 0.9907,
+        "rg_pred": 11.82,
+        "rg_true": 10.27
+      },
+      "fast_plus_delta_a0.5": {
+        "tm_direct": 0.2152,
+        "tm_best_chirality": 0.6645,
+        "rmsd_chirality_corrected": 2.04,
+        "distmat_corr_vs_crystal": 0.9882,
+        "rg_pred": 11.87,
+        "rg_true": 10.27
+      },
+      "fast_plus_delta_a1": {
+        "tm_direct": 0.2163,
+        "tm_best_chirality": 0.6763,
+        "rmsd_chirality_corrected": 1.959,
+        "distmat_corr_vs_crystal": 0.9883,
+        "rg_pred": 11.81,
+        "rg_true": 10.27
+      }
+    },
+    "wall_seconds": 17.8
+  },
+  "1TIM": {
+    "id": "1TIM",
+    "length": 247,
+    "chain": "A",
+    "msa_depth": 257,
+    "arms": {
+      "fast_single": {
+        "tm_direct": 0.3126,
+        "tm_best_chirality": 0.8977,
+        "rmsd_chirality_corrected": 2.054,
+        "distmat_corr_vs_crystal": 0.9893,
+        "rg_pred": 18.22,
+        "rg_true": 16.91
+      },
+      "large_single": {
+        "tm_direct": 0.3131,
+        "tm_best_chirality": 0.8952,
+        "rmsd_chirality_corrected": 2.077,
+        "distmat_corr_vs_crystal": 0.9887,
+        "rg_pred": 18.19,
+        "rg_true": 16.91
+      },
+      "large_msa": {
+        "tm_direct": 0.3111,
+        "tm_best_chirality": 0.8814,
+        "rmsd_chirality_corrected": 2.227,
+        "distmat_corr_vs_crystal": 0.9861,
+        "rg_pred": 18.2,
+        "rg_true": 16.91
+      },
+      "fast_plus_delta_a0.5": {
+        "tm_direct": 0.313,
+        "tm_best_chirality": 0.8906,
+        "rmsd_chirality_corrected": 2.119,
+        "distmat_corr_vs_crystal": 0.9876,
+        "rg_pred": 18.18,
+        "rg_true": 16.91
+      },
+      "fast_plus_delta_a1": {
+        "tm_direct": 0.3058,
+        "tm_best_chirality": 0.8798,
+        "rmsd_chirality_corrected": 2.249,
+        "distmat_corr_vs_crystal": 0.985,
+        "rg_pred": 18.19,
+        "rg_true": 16.91
+      }
+    },
+    "wall_seconds": 482.9
+  }
+}

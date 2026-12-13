@@ -54,5 +54,31 @@
     "rg_true": 14.97,
     "wall_seconds": 50.0,
     "protocol": "large Cutoff2025, bf16 trunk-only (num_loops=1), affine bins, MDS+minimize_fast(chain10, Adam, 800 steps)"
+  },
+  "10AM": {
+    "length": 231,
+    "tm_direct": 0.1151,
+    "tm_best_chirality": 0.1151,
+    "rmsd_direct": 27.111,
+    "rmsd_chirality_corrected": 27.111,
+    "distmat_corr_vs_crystal": 0.6785,
+    "rg_pred": 23.32,
+    "rg_true": 35.39,
+    "chain": "A",
+    "wall_seconds": 88.9,
+    "protocol": "large Cutoff2025, bf16 trunk-only (num_loops=1), affine bins, MDS+minimize_fast(chain10, Adam, 800 steps)"
+  },
+  "10BV": {
+    "length": 248,
+    "tm_direct": 0.8777,
+    "tm_best_chirality": 0.8777,
+    "rmsd_direct": 2.335,
+    "rmsd_chirality_corrected": 2.335,
+    "distmat_corr_vs_crystal": 0.9907,
+    "rg_pred": 18.59,
+    "rg_true": 17.01,
+    "chain": "A",
+    "wall_seconds": 127.0,
+    "protocol": "large Cutoff2025, bf16 trunk-only (num_loops=1), affine bins, MDS+minimize_fast(chain10, Adam, 800 steps)"
   }
 }
