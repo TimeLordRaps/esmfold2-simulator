@@ -46,7 +46,7 @@ Structure predictors are used as one-shot oracles: sequence in, coordinates out.
 \section{Introduction}
 Protein structure prediction is largely solved as a one-shot problem: given a sequence, return coordinates. The scientifically and therapeutically harder problem is \emph{perturbation response}: given a mutation, a ligand, or a binding partner, how does the structure change? Structure predictors answer this only by re-running inference on the perturbed input --- expensive, opaque, and unavailable when the perturbation is not a sequence change.
 
-This paper pursues the constructive alternative, following the embedding simulation extraction pipeline of our CellSim work on CellGemma \cite{roost2026plus}: read a dynamical object out of a frozen checkpoint's weights, specify it exactly in NumPy, and execute it as a simulation. For ESMFold2 \cite{esmfold2}, the natural object is the distogram head: a per-residue-pair distribution over distances. Read generatively, negative log-likelihood under the distogram defines a pairwise energy landscape whose minima are plausible structures and whose perturbation response is a fixed-point shift --- the protein analog of CellSim's contractive fixed point.
+This paper pursues the constructive alternative, following the embedding simulation extraction pipeline of our CellSim work on CellGemma \cite{roost2026plus} (building on the broader weight-compilation / Program-As-Weights tradition of RASP~\cite{weiss2021rasp}, Tracr~\cite{lindner2023tracr}, and looped programmable transformers~\cite{giannou2023looped}, adapted here to \emph{extract} empirical dynamical simulators from frozen foundation model weights): read a dynamical object out of a frozen checkpoint's weights, specify it exactly in NumPy, and execute it as a simulation. For ESMFold2 \cite{esmfold2,lin2023esmfold}, the natural object is the distogram head: a per-residue-pair distribution over distances. Read generatively, negative log-likelihood under the distogram defines a pairwise energy landscape whose minima are plausible structures and whose perturbation response is a fixed-point shift --- the protein analog of CellSim's contractive fixed point.
 
 Contributions:
 \begin{itemize}
@@ -144,12 +144,18 @@ All experiments are scripts in the \texttt{esmfold2-simulator} repository:
 \end{itemize}
 Tests: \texttt{python -m pytest tests/ -q} (44 passed). GPU runs require a CUDA-capable Python with \texttt{esm} and \texttt{transformers>=4.56}.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{12}
 \small
+\bibitem{weiss2021rasp} Weiss, G., Goldberg, Y., and Yahav, E. Thinking like transformers. In \emph{Proc. ICML}, PMLR 139, pp.~11080--11090, 2021.
+\bibitem{lindner2023tracr} Lindner, D., Kram\'ar, J., Farquhar, S., Rahtz, M., McGrath, T., and Mikulik, V. Tracr: Compiled transformers as a laboratory for interpretability. In \emph{NeurIPS}, 36, 2023.
+\bibitem{giannou2023looped} Giannou, A., Rajput, S., Sohn, J.-Y., Lee, K., Lee, J.~D., and Papailiopoulos, D. Looped transformers as programmable computers. In \emph{Proc. ICML}, PMLR 202, pp.~11398--11442, 2023.
 \bibitem{esmfold2} Biohub. \emph{ESMFold2.1-Fast-Cutoff2025 model card}. Hugging Face, 2026. \url{https://huggingface.co/biohub/ESMFold2.1-Fast-Cutoff2025}. Single-sequence all-atom structure prediction; PDB cutoff June 30, 2025.
-\bibitem{roost2026plus} Roost, T. \emph{CellSim: An In-Weights Embedding Cell Simulator for CellGemma}. Companion paper, 2026 (\texttt{paper/cellsim.tex} in the cellgemma-plus repository). Embedding simulation extraction pipeline this work follows.
+\bibitem{lin2023esmfold} Lin, Z. et al. Evolutionary-scale prediction of atomic-level protein structure with a language model. \emph{Science} 379(6637):1123--1130, 2023.
+\bibitem{roost2026plus} Roost, T. \emph{CellSim: An In-Weights Embedding Cell Simulator for CellGemma}. Companion paper, 2026 (\texttt{paper/cellsim.tex} in the cellgemma-plus repository). Zero-SGD simulator extraction pipeline from frozen foundation model weights that this work follows.
 \bibitem{anfinsen} Anfinsen, C.~B. Principles that govern the folding of protein chains. \emph{Science} 181(4096), 1973.
 \bibitem{levinthal} Levinthal, C. Are there pathways for protein folding? \emph{J. Chim. Phys.} 65, 1968.
+\bibitem{zhang2004tm} Zhang, Y. and Skolnick, J. Scoring function for automated assessment of protein structure template quality. \emph{Proteins} 57(4):702--710, 2004.
+\bibitem{skempi2} Jankauskait\.e, J., Jim\'enez-Garc\'ia, B., Dapk\=unas, J., Fern\'andez-Recio, J., and Moal, I.~H. SKEMPI 2.0: an updated benchmark of changes in protein--protein binding energy, kinetics and thermodynamics upon mutation. \emph{Bioinformatics} 35(3):462--469, 2019.
 \end{thebibliography}
 
 \end{document}

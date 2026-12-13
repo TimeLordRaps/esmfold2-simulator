@@ -2,7 +2,7 @@
 
 <h3>ESMFold2 Simulator: extracting a protein simulator from Biohub's ESMFold2 weights</h3>
 
-<p><strong>Program-As-Weights for protein structure:</strong> read a dynamical operator out of a frozen structure-prediction checkpoint, compile it exactly, and simulate perturbations (mutations, ligand binding) as fixed-point responses — the protein analog of <a href="https://github.com/TimeLordRaps/cellgemma-plus">CellSim</a>.</p>
+<p><strong>Zero-SGD simulator extraction for protein structure:</strong> read a dynamical operator out of a frozen structure-prediction checkpoint, compile it exactly, and simulate perturbations (mutations, ligand binding) as fixed-point responses — extending the foundation-model simulator-extraction approach of <a href="https://github.com/TimeLordRaps/cellgemma-plus">CellSim</a> (building on the broader Program-As-Weights / neural compilation paradigm of RASP, Tracr, and looped programmable transformers).</p>
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-10b981.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
@@ -25,7 +25,7 @@ Candidate extracted objects, in order of increasing ambition:
 
 1. **Contact/distogram operator.** The model's distogram head defines a pairwise potential over residues. Treating it as an energy function $E(x)$ over coordinates $x$, perturbations (point mutations, ligand placement) become changes to $E$, and the predicted structure is its minimum. Simulating = minimizing, exactly, with a trace gate against a NumPy specification.
 2. **Confidence landscape.** pLDDT/pTM heads define a scalar field over sequence/structure space; its gradients define a "foldability" dynamics.
-3. **Perturbation circuits.** Mutation response = fixed-point shift under the extracted potential, compiled into exact blocks (linear + Hill saturation + mass-action-style decay), following the Program-As-Weights contract proven in CellSim: NumPy specification first, compilation second, biology third, fail-closed trace gate between every step.
+3. **Perturbation circuits.** Mutation response = fixed-point shift under the extracted potential, compiled into exact blocks (linear + Hill saturation + mass-action-style decay), following the simulator-extraction contract proven in CellSim (inspired by weight-compiled neural execution in RASP / Tracr): NumPy specification first, compilation second, biology third, fail-closed trace gate between every step.
 
 ## Status
 
