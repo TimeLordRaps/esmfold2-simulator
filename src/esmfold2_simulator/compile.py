@@ -11,8 +11,9 @@ This module provides:
   - gradient_step_matrix(): the explicit (3L x 3L) matrix of one step.
 Compilation into transformer blocks follows the CellSim contract
 (ExactTransitionBlock with state-dependent operator = one block per step,
-weights solved from w_ij at each step -- "program-as-weights" with the
-program counter being the step index). Full block compilation lands after
+weights solved from w_ij at each step -- weight-compiled execution following
+the Program-As-Weights paradigm of Zhang et al. (2026) / Lindner et al. (2023)
+with the program counter being the step index). Full block compilation lands after
 post-cutoff validation; this module pins the specification.
 """
 

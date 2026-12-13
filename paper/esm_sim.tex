@@ -46,7 +46,7 @@ Structure predictors are used as one-shot oracles: sequence in, coordinates out.
 \section{Introduction}
 Protein structure prediction is largely solved as a one-shot problem: given a sequence, return coordinates. The scientifically and therapeutically harder problem is \emph{perturbation response}: given a mutation, a ligand, or a binding partner, how does the structure change? Structure predictors answer this only by re-running inference on the perturbed input --- expensive, opaque, and unavailable when the perturbation is not a sequence change.
 
-This paper pursues the constructive alternative, following the embedding simulation extraction pipeline of our CellSim work on CellGemma \cite{roost2026plus} (building on the broader weight-compilation / Program-As-Weights tradition of RASP~\cite{weiss2021rasp}, Tracr~\cite{lindner2023tracr}, and looped programmable transformers~\cite{giannou2023looped}, adapted here to \emph{extract} empirical dynamical simulators from frozen foundation model weights): read a dynamical object out of a frozen checkpoint's weights, specify it exactly in NumPy, and execute it as a simulation. For ESMFold2 \cite{esmfold2,lin2023esmfold}, the natural object is the distogram head: a per-residue-pair distribution over distances. Read generatively, negative log-likelihood under the distogram defines a pairwise energy landscape whose minima are plausible structures and whose perturbation response is a fixed-point shift --- the protein analog of CellSim's contractive fixed point.
+This paper pursues the constructive alternative, following the zero-SGD, specification-first, fail-closed trace-gated simulator extraction pipeline of our CellSim work on CellGemma \cite{roost2026plus} (building on weight-compiled neural execution~\cite{zhang2026programasweights,weiss2021rasp,lindner2023tracr,friedman2023learning,giannou2023looped} and distinct from general symbolic/world-model probing~\cite{cranmer2020,li2023,vafa2024}): read a dynamical object out of a frozen checkpoint's weights, specify it exactly in NumPy, and execute it as a simulation. For ESMFold2 \cite{esmfold2,lin2023esmfold}, the natural object is the distogram head: following trRosetta~\cite{yang2020improved} and unsupervised transformer contact extraction~\cite{rao2021transformer}, negative log-likelihood under the distogram defines a pairwise energy landscape whose minima are plausible structures and whose perturbation response is a fixed-point shift --- the protein analog of CellSim's contractive fixed point.
 
 Contributions:
 \begin{itemize}
@@ -144,14 +144,24 @@ All experiments are scripts in the \texttt{esmfold2-simulator} repository:
 \end{itemize}
 Tests: \texttt{python -m pytest tests/ -q} (44 passed). GPU runs require a CUDA-capable Python with \texttt{esm} and \texttt{transformers>=4.56}.
 
-\begin{thebibliography}{12}
+\begin{thebibliography}{20}
 \small
+\bibitem{zhang2026programasweights} Zhang, X. et al. Program-As-Weights: Compiling programs into neural network weights. \emph{arXiv preprint arXiv:2607.02512}, 2026.
 \bibitem{weiss2021rasp} Weiss, G., Goldberg, Y., and Yahav, E. Thinking like transformers. In \emph{Proc. ICML}, PMLR 139, pp.~11080--11090, 2021.
 \bibitem{lindner2023tracr} Lindner, D., Kram\'ar, J., Farquhar, S., Rahtz, M., McGrath, T., and Mikulik, V. Tracr: Compiled transformers as a laboratory for interpretability. In \emph{NeurIPS}, 36, 2023.
+\bibitem{friedman2023learning} Friedman, D., Wettig, A., and Chen, D. Learning transformer programs. In \emph{NeurIPS}, 36, 2023.
 \bibitem{giannou2023looped} Giannou, A., Rajput, S., Sohn, J.-Y., Lee, K., Lee, J.~D., and Papailiopoulos, D. Looped transformers as programmable computers. In \emph{Proc. ICML}, PMLR 202, pp.~11398--11442, 2023.
+\bibitem{cranmer2020} Cranmer, M., Sanchez-Gonzalez, A., Battaglia, P., Xu, R., Cranmer, K., Spergel, D., and Ho, S. Discovering symbolic models from deep learning with inductive biases. In \emph{NeurIPS}, 33, 2020.
+\bibitem{li2023} Li, K., Hopkins, A.~K., Bau, D., Vi\'egas, F., Pfister, H., and Wattenberg, M. Emergent world representations: Exploring a sequence model trained on a synthetic task. In \emph{ICLR}, 2023.
+\bibitem{vafa2024} Vafa, K., Chen, J.~Y., Rambachan, A., Kleinberg, J., and Mullainathan, S. Evaluating the world model implicit in a generative model. In \emph{NeurIPS}, 37, 2024.
 \bibitem{esmfold2} Biohub. \emph{ESMFold2.1-Fast-Cutoff2025 model card}. Hugging Face, 2026. \url{https://huggingface.co/biohub/ESMFold2.1-Fast-Cutoff2025}. Single-sequence all-atom structure prediction; PDB cutoff June 30, 2025.
 \bibitem{lin2023esmfold} Lin, Z. et al. Evolutionary-scale prediction of atomic-level protein structure with a language model. \emph{Science} 379(6637):1123--1130, 2023.
-\bibitem{roost2026plus} Roost, T. \emph{CellSim: An In-Weights Embedding Cell Simulator for CellGemma}. Companion paper, 2026 (\texttt{paper/cellsim.tex} in the cellgemma-plus repository). Zero-SGD simulator extraction pipeline from frozen foundation model weights that this work follows.
+\bibitem{yang2020improved} Yang, J., Anishchenko, I., Park, H., Peng, Z., Ovchinnikov, S., and Baker, D. Improved protein structure prediction using predicted interresidue orientations. \emph{PNAS} 117(3):1496--1503, 2020. (trRosetta distogram-to-energy potential).
+\bibitem{rao2021transformer} Rao, R., Meier, J., Sercu, T., Ovchinnikov, S., and Rives, A. Transformer protein language models are unsupervised structure learners. In \emph{ICLR}, 2021.
+\bibitem{jumper2021highly} Jumper, J. et al. Highly accurate protein structure prediction with AlphaFold. \emph{Nature} 596(7873):583--589, 2021.
+\bibitem{steinegger2017mmseqs2} Steinegger, M. and S\"oding, J. MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets. \emph{Nature Biotechnology} 35(11):1026--1028, 2017.
+\bibitem{kabsch1976solution} Kabsch, W. A solution for the best rotation to relate two sets of vectors. \emph{Acta Crystallographica Section A} 32(5):922--923, 1976.
+\bibitem{roost2026plus} Roost, T. \emph{CellSim: An In-Weights Embedding Cell Simulator for CellGemma}. Companion paper, 2026 (\texttt{paper/cellsim.tex} in the cellgemma-plus repository). Zero-SGD, trace-gated simulator extraction pipeline that this work follows.
 \bibitem{anfinsen} Anfinsen, C.~B. Principles that govern the folding of protein chains. \emph{Science} 181(4096), 1973.
 \bibitem{levinthal} Levinthal, C. Are there pathways for protein folding? \emph{J. Chim. Phys.} 65, 1968.
 \bibitem{zhang2004tm} Zhang, Y. and Skolnick, J. Scoring function for automated assessment of protein structure template quality. \emph{Proteins} 57(4):702--710, 2004.

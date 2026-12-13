@@ -1,4 +1,7 @@
-"""ESMFold2 Simulator: Program-As-Weights extraction from Biohub's ESMFold2.
+"""ESMFold2 Simulator: zero-SGD, trace-gated simulator extraction from Biohub's ESMFold2.
+
+Building on weight-compiled execution (Zhang et al., 2026; Lindner et al., 2023)
+and distogram-to-energy conversion (trRosetta; Yang et al., 2020):
 
 NumPy specification (energy.py) -> exact torch replay behind a fail-closed
 trace gate (torch_energy.py) -> measured-structure scoring (geometry.py),
