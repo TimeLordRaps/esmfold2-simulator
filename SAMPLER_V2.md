@@ -36,6 +36,21 @@ The diffusion trajectory is the simulation trajectory:
    potential — 10ED's third basin is the potential's global min — but
    it should fix search-class failures like 10FS without hopping.)
 
+## Probe 2 results (sampler_probe2.py, ubiquitin vs 1UBQ)
+
+| Steps | Seed | TMbest | RMSDcorr | Distmat corr | pLDDT | pTM |
+|---|---|---|---|---|---|---|
+| 10 | 0 | 0.141 | 10.80 | 0.480 | 0.570 | 0.596 |
+| 10 | 1 | 0.124 | 11.44 | 0.421 | 0.600 | 0.629 |
+| 50 | 0 | 0.785 | 2.11 | 0.952 | 0.901 | 0.905 |
+
+Seed0-vs-seed1 at 10 steps: distmat corr 0.256, max |Δd| 33.5Å — the
+short trajectory is unconverged noise. At 50 steps the sampler produces
+a real structure (TM 0.785 on this easy target; our potential minimum
+reaches corr 0.976 vs crystal — the sampler's edge is on hard targets
+where minimization fails, not on ubiquitin). Step count is a load-bearing
+hyperparameter: v2 must use ≥50 steps and report seed variance.
+
 ## Decisive experiments (in order)
 
 1. Sampler vs potential-minimum on the n=30 post-cutoff set: TM recovery
