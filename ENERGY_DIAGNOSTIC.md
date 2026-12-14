@@ -32,6 +32,24 @@ chain weight 10, subset-mapped energies).
 - Search-class failures (10FS, 10ED) are the actionable improvement axis:
   the crystal basin is ~16% lower, so stronger global search (annealing,
   basin hopping, longer schedules) could in principle rescue them.
+
+## Basin-hopping follow-up (search_rescue.py)
+
+40 hops (smooth random kicks 1–8Å RMS + 400-step re-minimization,
+accept-if-lower) from the MDS minimum:
+
+| Target | Start TM | Final E | Crystal floor | Final TM | Peak TM | Outcome |
+|---|---|---|---|---|---|---|
+| 10FS | 0.435 | 58,203 | 58,175 | 0.563 | 0.597 | **Rescued** — converged to crystal basin |
+| 10ED | 0.087 | 7,850 | 8,137 | 0.100 | 0.179 | Not rescued — found a *third* basin below the crystal floor |
+
+10FS confirms the search class is rescuable by stronger global search.
+10ED refines it: hopping descended below the crystal basin into a
+different wrong basin, so at the global level 10ED is a potential
+failure (the potential's global minimum is wrong) whose MDS minimum
+merely wasn't even that. Basin hopping is therefore a genuine ESM-Sim
+improvement for the search class, with the caveat that energy alone
+cannot distinguish the crystal basin from a lower wrong basin.
 - Potential-class failures need better potentials; MSA depth does not
   provide them (hard-target bound, UniRef30-confirmed).
 - Successes confirm the diagnostic: found minima sit at the crystal basin.
