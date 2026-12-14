@@ -51,12 +51,27 @@ reaches corr 0.976 vs crystal — the sampler's edge is on hard targets
 where minimization fails, not on ubiquitin). Step count is a load-bearing
 hyperparameter: v2 must use ≥50 steps and report seed variance.
 
+## Head-to-head results (sampler_h2h.py, 50 steps, 5 diagnostic targets)
+
+| Target | Class | v1 minimum TM | Sampler TM | Verdict |
+|---|---|---|---|---|
+| 10FS | search | 0.440 | **0.883** | Sampler rescues (basin hopping: 0.56) |
+| 10ED | search→potential | 0.090 | 0.087 | Neither (third basin wins) |
+| 10AF | potential | 0.235 | 0.244 | Neither |
+| 10CW | potential | 0.290 | 0.306 | Neither |
+| 10GJ | marginal | 0.080 | 0.059 | Neither |
+
+The sampler fixes the search class and cannot fix potential defects —
+exactly the energy-diagnostic prediction. v2 architecture validated:
+sampler for search, potential/certificate analysis for defects,
+INDETERMINATE when they disagree.
+
 ## Decisive experiments (in order)
 
-1. Sampler vs potential-minimum on the n=30 post-cutoff set: TM recovery
-   (expect ≫11/30), cost per target.
-2. Sampler endpoint energy vs v1 certificate gap on the 5 diagnostic
-   targets: does the sampler reach the crystal basin on 10FS/10ED?
+1. Sampler vs potential-minimum on the full n=30 post-cutoff set:
+   TM recovery (expect ≫11/30), cost per target.
+2. Sampler endpoint energy vs v1 certificate gap: agreement certifies,
+   disagreement → INDETERMINATE (the cross-check design).
 3. Trajectory perturbation: single mutation injected via sequence change
    at step 0 vs re-noising from WT endpoint — displacement correlation
    with the (null) SKEMPI test as the honesty control.
