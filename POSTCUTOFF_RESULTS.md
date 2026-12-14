@@ -59,7 +59,7 @@ unit (identical failure, counted five times); distinct folds scored:
 1. **Topology-dependent recovery, confirmed at n=30.** Successes span
    L=118–282 (10DJ partial at 282); failures span L=58–234. Length is
    not the determinant; fold topology is. Recovered entries have
-   distmat corr ≥ 0.96; failures ≤ 0.94, mostly ≤ 0.91.
+   distmat corr ≥ 0.86 (most ≥ 0.96); failures ≤ 0.94.
 2. **Expansion bias replicates** (Rg pred/true +8–20% on recovered entries; failures vary, incl. one collapse),
    consistent with the ubiquitin finding that the bias lives in the
    potential's expected distances.
