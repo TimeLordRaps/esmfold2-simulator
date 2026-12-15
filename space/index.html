@@ -71,55 +71,74 @@
 </p>
 
 <div class="panel">
-  <h2>v2 Sampler Head-to-Head (Measured, 16 Sampling Steps)</h2>
-  <p class="sub">Precomputed measurements from <code>scripts/validate_v2_general.py</code> (bf16 trunk, seed 0).
-  The sampler rescues <i>search</i>-class failures (wrong basin under local minimization) and correctly
-  does <b>not</b> rescue <i>potential</i>-class failures (where the potential's global minimum itself is wrong).</p>
+  <h2>v2 Multi-Target, Heterodimer Complex &amp; Perturbation Suite (Measured, 16 Sampling Steps)</h2>
+  <p class="sub">Precomputed measurements from <code>scripts/validate_v2_general_suite.py</code> (RTX 4090 bf16, seed 0).
+  The sampler rescues <i>search</i>-class failures (<code>10FS</code>, <code>1BRS</code> heterodimer orientation) and correctly
+  does <b>not</b> rescue <i>potential</i>-class failures (<code>10AF</code>, <code>1CRN</code> single-seq without MSA).</p>
   <table>
     <tr>
-      <th>Target</th><th>Diagnostic Class</th><th>v1 Minimum Score</th><th>v2 Sampler TM (16 steps)</th><th>Verdict</th>
+      <th>Target</th><th>Scope / Class</th><th>v1 Pot Minimum</th><th>v2 Sampler (16 steps)</th><th>Verdict</th>
     </tr>
     <tr>
-      <td>1UBQ Ubiquitin (L=76)</td><td>self-consistency</td>
-      <td>0.956 distmat corr (1.82 Å RMSD)</td><td>0.791</td><td>both valid reads</td>
+      <td>1UBQ Ubiquitin (L=76)</td><td>single-chain</td>
+      <td>TM 0.6761 (dCorr 0.9899)</td><td><b>TM 0.7916</b> (1.93 Å)</td><td class="ok">valid read</td>
     </tr>
     <tr>
-      <td>10FS (L=172)</td><td>search failure</td>
-      <td>TM 0.440</td><td><b>0.892</b></td><td class="ok">rescued (+0.452 TM)</td>
+      <td>1CRN Crambin (L=46, single-seq)</td><td>no-MSA potential limit</td>
+      <td>TM 0.2287 (dCorr 0.7331)</td><td>TM 0.1449 (pTM 0.164)</td><td>needs MSA-Δ</td>
     </tr>
     <tr>
-      <td>10AF (L=179)</td><td>potential failure</td>
-      <td>TM 0.235</td><td>0.245</td><td>correctly not rescued</td>
+      <td>10FS (L=172, post-cutoff)</td><td>search failure</td>
+      <td>TM 0.4383 (8.42 Å)</td><td><b>TM 0.8923</b> (1.81 Å)</td><td class="ok">rescued (+0.454 TM)</td>
     </tr>
     <tr>
-      <td>10CZ (L=151)</td><td>v1 success</td>
-      <td>TM 0.876</td><td>0.885</td><td>holds</td>
+      <td>10AF (L=179, post-cutoff)</td><td>potential failure</td>
+      <td>TM 0.2343</td><td>TM 0.2446</td><td>correctly not rescued</td>
+    </tr>
+    <tr>
+      <td>10CZ (L=151, post-cutoff)</td><td>v1 success</td>
+      <td>TM 0.8898 (1.82 Å)</td><td><b>TM 0.8844</b> (1.80 Å)</td><td class="ok">holds</td>
+    </tr>
+    <tr>
+      <td><b>1BRS Barnase–Barstar (110+89aa, C–F)</b></td><td>two-chain complex</td>
+      <td>TM 0.3812 (inter-chain r=0.800)</td><td><b>TM 0.9148</b> (inter-chain <b>r=0.990</b>, 1.52 Å)</td><td class="ok">interface solved</td>
     </tr>
   </table>
   <p class="sub" style="margin-top:0.75rem;margin-bottom:0;">
-    Step-count knee: <b>12–16 steps</b> (flat to 60; trunk-dominated ~5–8 s/target). Ubiquitin SDP certificate:
-    <span class="cert indet">INDETERMINATE</span> (SDP gap 402.9 &gt; tol 1.0 — coordinates withheld fail-closed).
+    <b>Matched-seed trajectories (<code>1UBQ</code>, <code>seed=0</code>):</b>
+    Core <code>I44A</code> (Cα RMSD <code>0.658 Å</code>, site shift <code>0.472 Å</code>, ΔpLDDT <code>-0.0015</code>) vs
+    surface <code>K48A</code> (Cα RMSD <code>0.774 Å</code>, site shift <code>0.205 Å</code>, ΔpLDDT <code>+0.0027</code>).
+    Ubiquitin SDP certificate: <span class="cert indet">INDETERMINATE</span> (SDP gap 402.9 &gt; tol 1.0 — coordinates withheld fail-closed).
   </p>
 </div>
 
 <div class="panel">
-  <h2>Live v1 Baseline: In-Browser Ubiquitin Potential Minimization</h2>
+  <h2>Live In-Browser Distogram Potential Minimization (Single Chains &amp; 1BRS Complex)</h2>
   <p class="sub">
-    Fetches <code>ubiquitin_potentials.npz</code> directly from <code>TimeLordRaps/esm-sim</code>,
+    Fetches pre-extracted distogram potentials from <code>TimeLordRaps/esm-sim</code>,
     initializes Cα coordinates via classical MDS, and runs analytic gradient descent on
-    <i>E(x)</i> = &Sigma;<sub><i>ij</i></sub> &minus;log <i>p<sub>ij</sub></i>(<i>d<sub>ij</sub></i>(<i>x</i>)) with sequential chain restraint. Drag the 3D view to rotate.
+    <i>E(x)</i> = &Sigma;<sub><i>ij</i></sub> &minus;log <i>p<sub>ij</sub></i>(<i>d<sub>ij</sub></i>(<i>x</i>)) with <code>chain_breaks</code>-masked sequential chain restraint. Drag the 3D view to rotate.
   </p>
   <div class="controls">
-    <label for="arm" class="sub" style="margin:0;">Potential arm:</label>
-    <select id="arm">
-      <option value="fast_delta">Fast + MSA-Δ (α = 1.0)</option>
-      <option value="logits_large_msa">Large MSA (depth 16)</option>
-      <option value="logits_large_single">Large Single-Seq</option>
-      <option value="logits_fast">Fast Single-Seq</option>
+    <label for="target" class="sub" style="margin:0;">Target:</label>
+    <select id="target">
+      <option value="1UBQ">1UBQ Ubiquitin (76 aa)</option>
+      <option value="1CRN">1CRN Crambin (46 aa)</option>
+      <option value="10FS">10FS Post-Cutoff (172 aa)</option>
+      <option value="1BRS">1BRS Barnase–Barstar Complex (110 + 89 aa)</option>
     </select>
-    <button id="run">Minimize Ubiquitin (350 steps)</button>
+    <span id="armWrap" style="display:inline-flex;gap:0.4rem;align-items:center;">
+      <label for="arm" class="sub" style="margin:0;">Arm:</label>
+      <select id="arm">
+        <option value="fast_delta">Fast + MSA-Δ (α = 1.0)</option>
+        <option value="logits_large_msa">Large MSA (depth 16)</option>
+        <option value="logits_large_single">Large Single-Seq</option>
+        <option value="logits_fast">Fast Single-Seq</option>
+      </select>
+    </span>
+    <button id="run">Minimize Potential (350 steps)</button>
   </div>
-  <div id="status">Ready — click Minimize to fetch 5.3 MB potential from TimeLordRaps/esm-sim</div>
+  <div id="status">Ready — select a target and click Minimize to fetch potential from TimeLordRaps/esm-sim</div>
 
   <div class="metrics">
     <div class="metric"><div class="k">Energy E(x)</div><div class="v" id="m-energy">—</div></div>
@@ -135,15 +154,29 @@
 </div>
 
 <script>
-const NPZ_URL = "https://huggingface.co/TimeLordRaps/esm-sim/resolve/main/ubiquitin_potentials.npz";
-let pot = null;
+const BASE_HF = "https://huggingface.co/TimeLordRaps/esm-sim/resolve/main/";
+const TARGET_FILES = {
+  "1UBQ": "ubiquitin_potentials.npz",
+  "1CRN": "1CRN_potentials.npz",
+  "10FS": "10FS_potentials.npz",
+  "1BRS": "1BRS_complex_potential.npz",
+};
+const potCache = {};
 let coords = null;
+let curBreaks = [];
+let curLabel = "Ubiquitin Cα (76 residues)";
 let rotYaw = 0.55, rotPitch = 0.35;
 let dragging = false, lastX = 0, lastY = 0;
 
-async function loadPotentials() {
-  const resp = await fetch(NPZ_URL);
-  if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching ${NPZ_URL}`);
+document.getElementById("target").addEventListener("change", () => {
+  document.getElementById("armWrap").style.display =
+    document.getElementById("target").value === "1UBQ" ? "inline-flex" : "none";
+});
+
+async function loadPotentials(url) {
+  if (potCache[url]) return potCache[url];
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching ${url}`);
   const buf = await resp.arrayBuffer();
   const dv = new DataView(buf);
   let eocd = -1;
@@ -190,12 +223,14 @@ async function loadPotentials() {
     const payload = bytes.slice(off); // guarantee byte alignment
     if (descr.includes("f8")) return { shape, data: new Float64Array(payload.buffer, 0, count) };
     if (descr.includes("f4")) return { shape, data: new Float32Array(payload.buffer, 0, count) };
+    if (descr.includes("i4")) return { shape, data: new Int32Array(payload.buffer, 0, count) };
     if (descr.includes("U") || descr.includes("S")) return { shape, data: header };
     throw new Error("unsupported dtype " + descr);
   }
   const names = Object.keys(entries).filter(n => n.endsWith(".npy"));
   const out = {};
   for (const n of names) out[n.replace(/\.npy$/, "")] = parseNpy(await readEntry(n));
+  potCache[url] = out;
   return out;
 }
 
@@ -258,41 +293,51 @@ function distCorrVsExpected(x, D, L) {
   return pearsonCorr(da, db);
 }
 
-function draw3D(x, L = 76) {
+function draw3D(x, L = 76, breaks = [], label = "") {
   const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
   ctx.clearRect(0, 0, cv.width, cv.height);
   if (!x) return;
   let cx = 0, cy = 0, cz = 0;
   for (let i = 0; i < L; i++) { cx += x[3*i]; cy += x[3*i+1]; cz += x[3*i+2]; }
   cx /= L; cy /= L; cz /= L;
+  let maxR = 1;
+  for (let i = 0; i < L; i++) {
+    const r = Math.hypot(x[3*i]-cx, x[3*i+1]-cy, x[3*i+2]-cz);
+    if (r > maxR) maxR = r;
+  }
+  const baseScale = 135 / Math.max(maxR, 12);
   const cyaw = Math.cos(rotYaw), syaw = Math.sin(rotYaw);
   const cpitch = Math.cos(rotPitch), spitch = Math.sin(rotPitch);
+  const breakSet = new Set(breaks);
   const pts = [];
+  let chainIdx = 0;
   for (let i = 0; i < L; i++) {
+    if (breakSet.has(i)) chainIdx++;
     const px = x[3*i] - cx, py = x[3*i+1] - cy, pz = x[3*i+2] - cz;
     const x1 = px * cyaw + pz * syaw;
     const z1 = -px * syaw + pz * cyaw;
     const y2 = py * cpitch - z1 * spitch;
     const z2 = py * spitch + z1 * cpitch;
-    const scale = 9.0 * (180 / (180 + z2 * 1.5));
-    pts.push({ i, sx: cv.width / 2 + x1 * scale, sy: cv.height / 2 + y2 * scale, z: z2 });
+    const scale = baseScale * (180 / (180 + z2 * 1.5));
+    pts.push({ i, chainIdx, sx: cv.width / 2 + x1 * scale, sy: cv.height / 2 + y2 * scale, z: z2 });
   }
   for (let i = 0; i < L - 1; i++) {
+    if (breakSet.has(i + 1)) continue; // skip covalent bond across chain breaks
     const a = pts[i], b = pts[i + 1];
-    const hue = Math.round((i / (L - 1)) * 220);
+    const hue = a.chainIdx === 0 ? Math.round((i / Math.max(L - 1, 1)) * 200) : (290 + Math.round((i / Math.max(L - 1, 1)) * 55)) % 360;
     ctx.strokeStyle = `hsl(${hue}, 82%, 62%)`;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.1;
     ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
   }
   const sorted = [...pts].sort((a, b) => a.z - b.z);
   for (const pt of sorted) {
-    const hue = Math.round((pt.i / (L - 1)) * 220);
-    const rad = Math.max(2.0, 3.6 - pt.z * 0.05);
+    const hue = pt.chainIdx === 0 ? Math.round((pt.i / Math.max(L - 1, 1)) * 200) : (290 + Math.round((pt.i / Math.max(L - 1, 1)) * 55)) % 360;
+    const rad = Math.max(1.8, 3.4 - pt.z * 0.04);
     ctx.fillStyle = `hsl(${hue}, 90%, 70%)`;
     ctx.beginPath(); ctx.arc(pt.sx, pt.sy, rad, 0, Math.PI * 2); ctx.fill();
   }
   ctx.fillStyle = "#9aa7cc"; ctx.font = "11px ui-monospace, monospace";
-  ctx.fillText("Ubiquitin Cα (76 residues, N→C rainbow · drag to rotate)", 10, 18);
+  ctx.fillText(`${label || "Cα trace"} (${L} residues · drag to rotate)`, 10, 18);
 }
 
 function drawLoss(hist) {
@@ -324,30 +369,36 @@ window.addEventListener("pointermove", e => {
   rotYaw += (e.clientX - lastX) * 0.01;
   rotPitch += (e.clientY - lastY) * 0.01;
   lastX = e.clientX; lastY = e.clientY;
-  draw3D(coords);
+  draw3D(coords, coords.length / 3, curBreaks, curLabel);
 });
 
 document.getElementById("run").addEventListener("click", async () => {
   const btn = document.getElementById("run");
   const status = document.getElementById("status");
+  const target = document.getElementById("target").value;
   const armKey = document.getElementById("arm").value;
+  const runTag = target === "1UBQ" ? `${target}/${armKey}` : target;
   btn.disabled = true;
   try {
-    if (!pot) {
-      status.textContent = "Fetching ubiquitin_potentials.npz (5.3 MB) from TimeLordRaps/esm-sim…";
-      pot = await loadPotentials();
-    }
-    const bins = Array.from(pot["bins"].data);
-    const L = 76, B = 64;
+    const url = BASE_HF + TARGET_FILES[target];
+    status.textContent = `Fetching ${TARGET_FILES[target]} from TimeLordRaps/esm-sim…`;
+    const pot = await loadPotentials(url);
+    const binsArr = pot["bins"] ? pot["bins"].data : pot["bin_centers"].data;
+    const bins = Array.from(binsArr);
+    const rawEntry = target === "1UBQ" ? (armKey === "fast_delta" ? pot["logits_fast"] : pot[armKey]) : pot["distogram_logits"];
+    const L = rawEntry.shape[0], B = rawEntry.shape[2];
+    curBreaks = pot["chain_breaks"] ? Array.from(pot["chain_breaks"].data) : [];
+    curLabel = target === "1BRS" ? "1BRS Barnase (cyan) + Barstar (magenta)" : `${target} Cα`;
+    const breakSet = new Set(curBreaks);
     const logits = new Float64Array(L * L * B);
-    if (armKey === "fast_delta") {
+    if (target === "1UBQ" && armKey === "fast_delta") {
       const f = pot["logits_fast"].data, d = pot["msa_delta"].data;
       for (let i = 0; i < logits.length; i++) logits[i] = f[i] + d[i];
     } else {
-      const src = pot[armKey].data;
+      const src = rawEntry.data;
       for (let i = 0; i < logits.length; i++) logits[i] = src[i];
     }
-    const plddtKey = armKey === "fast_delta" ? "plddt_fast" : armKey.replace("logits_", "plddt_");
+    const plddtKey = target === "1UBQ" ? (armKey === "fast_delta" ? "plddt_fast" : armKey.replace("logits_", "plddt_")) : "plddt_per_res";
     const plddtArr = pot[plddtKey]?.data;
     if (plddtArr) {
       let mp = 0; for (let i = 0; i < plddtArr.length; i++) mp += plddtArr[i];
@@ -397,7 +448,7 @@ document.getElementById("run").addEventListener("click", async () => {
       x[3*i+c] = eigvecs[c].v[i] * Math.sqrt(Math.max(eigvecs[c].lam, 0));
     }
     coords = x;
-    draw3D(coords);
+    draw3D(coords, L, curBreaks, curLabel);
 
     const hist = [];
     let E = 0;
@@ -405,6 +456,7 @@ document.getElementById("run").addEventListener("click", async () => {
       const [e, g] = energyGrad(x, bins, logp, L, B);
       E = e;
       for (let i = 0; i < L - 1; i++) {
+        if (breakSet.has(i + 1)) continue;
         const a = 3*i, b = 3*(i+1);
         const dx = x[b]-x[a], dy = x[b+1]-x[a+1], dz = x[b+2]-x[a+2];
         const d = Math.max(Math.sqrt(dx*dx+dy*dy+dz*dz), 1e-9);
@@ -415,16 +467,16 @@ document.getElementById("run").addEventListener("click", async () => {
       for (let i = 0; i < 3*L; i++) x[i] -= 0.02 * g[i];
       hist.push(E);
       if (step % 25 === 0 || step === 349) {
-        draw3D(coords);
+        draw3D(coords, L, curBreaks, curLabel);
         drawLoss(hist);
         document.getElementById("m-energy").textContent = E.toFixed(1);
         document.getElementById("m-corr").textContent = distCorrVsExpected(x, D, L).toFixed(3);
         document.getElementById("m-rg").textContent = radiusOfGyration(x, L).toFixed(2) + " Å";
-        status.textContent = `minimizing [${armKey}] step ${step + 1}/350 · E=${E.toFixed(1)}`;
+        status.textContent = `minimizing [${runTag}] step ${step + 1}/350 · E=${E.toFixed(1)}`;
         await new Promise(r => setTimeout(r, 0));
       }
     }
-    status.textContent = `done [${armKey}]: E=${E.toFixed(1)} · drag 3D view to inspect fold`;
+    status.textContent = `done [${runTag}]: E=${E.toFixed(1)} · drag 3D view to inspect fold`;
   } catch (err) {
     status.textContent = "Error: " + err.message;
   } finally {

@@ -56,11 +56,17 @@ Candidate extracted objects, in order of increasing ambition:
 
 Claims follow the CellSim discipline: controls (above), explicit contamination discussion (the Cutoff2025 variant's June 2025 PDB cutoff makes post-cutoff structures a clean held-out test set — a genuine advantage over the CellGemma setting), and bounded regimes rather than blanket claims. The paper (`paper/esm_sim.pdf`) carries the full account.
 
-### ESM-Sim v2: Generative Sampler-as-Simulator & Fail-Closed Certification
+### ESM-Sim v2: Multi-Target Generality, Multi-Chain Complexes & Trajectory Perturbations
 
-- **Sampler-as-simulator** (`src/esmfold2_simulator/simulator_v2.py`, [`SAMPLER_V2.md`](SAMPLER_V2.md)): extracts the model's own diffusion sampler (`fold()`) with a measured step-count knee at **12–16 steps** (`DEFAULT_SAMPLING_STEPS = 16`). On diagnostic targets, the sampler rescues search-class failures (**`10FS` TM `0.440 → 0.892`** at 16 steps) while leaving potential-class failures unchanged (`10AF` `0.235 → 0.245`), matching the energy-diagnostic taxonomy.
+- **Sampler-as-simulator** (`src/esmfold2_simulator/simulator_v2.py`, [`SAMPLER_V2.md`](SAMPLER_V2.md)): extracts the model's own diffusion sampler (`fold()`) alongside raw distogram logits (`extract_distogram_and_sample`) with a measured step-count knee at **12–16 steps** (`DEFAULT_SAMPLING_STEPS = 16`).
+- **Multi-chain complex & chain-break energy masking** (`normalize_sequence_input`, `_chain_bond_mask` in `energy.py`, `asym_id`/`entity_id` per chain in `simulator_v2.py`): supports both single-chain `str` and multi-chain `Sequence[str]` complexes without false covalent bonds across chain breaks.
+- **Measured v2 General Suite (`scripts/validate_v2_general_suite.py`, RTX 4090 bf16, `v2_general_suite_results.json`):**
+  - **Single-chain panel (SDE 16-step vs v1 distogram minimization):** `1UBQ` (`L=76`: SDE TM `0.7916` / `1.93 Å` vs Pot TM `0.6761` / `dCorr 0.9899`), `10FS` (`L=172`, search failure: SDE rescues TM **`0.4383 → 0.8923`**, `1.81 Å`), `10AF` (`L=179`, potential failure: SDE `0.2446` vs Pot `0.2343`, correctly *not* rescued), `10CZ` (`L=151`: `0.8844` vs `0.8898`), `1CRN` (`L=46` single-seq without MSA: SDE `0.1449`, Pot `0.2287`, showing single-seq limits that MSA-$\Delta$ addresses).
+  - **Two-chain complex (`1BRS`: Barnase 110aa + Barstar 89aa, contacting biological dimer `C[2:110]–F`, `chain_breaks=[110]`):** `pTM = 0.9667`, `pLDDT = 0.950`; v2 SDE achieves **complex TM = `0.9148`**, **`1.52 Å` RMSD**, **`distmat_corr = 0.9917`**, and **inter-chain Cα `r = 0.9896`** (vs v1 potential-min `TM = 0.3812`, inter-chain `r = 0.7999`).
+  - **Matched-seed mutation perturbations (`perturb_trajectory`, `1UBQ`, `seed=0`):** hydrophobic core `I44A` (`Cα RMSD = 0.658 Å`, site shift `0.472 Å`, `ΔpLDDT = -0.0015`, `ΔpTM = -0.0019`) vs surface `K48A` (`Cα RMSD = 0.774 Å`, site shift `0.205 Å`, `ΔpLDDT = +0.0027`, `ΔpTM = +0.0027`).
 - **Fail-closed certification** (`src/esmfold2_simulator/certificate.py`, [`CERTIFICATE.md`](CERTIFICATE.md)): wraps minimization and sampler proposals in rigorous lower bounds (LB0 pairwise, LB1 metric LP via HiGHS, LB2 Gram SDP via CLARABEL). Coordinates are returned only when the gap closes (`CERTIFIED`); otherwise output is `INDETERMINATE` with coordinates withheld.
 - **Test-time compute & conjoint cross-checks** ([`TTC_SCALING.md`](TTC_SCALING.md), [`CONJOINT_V2.md`](CONJOINT_V2.md)): sampler TTC saturates at the 12–16 step knee; MACE-MP energy coarsely separates native-like ubiquitin Cα from 3 Å decoys (~20 eV gap) as a coarse verifier.
+- **Honest generality boundaries:** (a) potential-class single-sequence failures without evolutionary conditioning (`1CRN` single-seq, `10AF`) remain unsolved by the sampler alone; (b) `fold()` / `extract_distogram_and_sample()` still invokes the frozen ESMFold2 trunk for unseen sequences/complexes, whereas pre-extracted potentials run CPU-only; (c) mutation perturbations remain structural/foldability mechanics rather than experimental binding $\Delta\Delta G$ regressors.
 
 ## Zero-SGD Simulator Extraction Family
 
@@ -79,7 +85,7 @@ Claims follow the CellSim discipline: controls (above), explicit contamination d
 
 ```bash
 pip install -e ".[dev]"        # CPU-only: spec, minimizer, trace gate, controls
-python -m pytest tests -q      # 58 tests, ~7 s
+python -m pytest tests -q      # 60 tests, ~50 s (single & multi-chain, trace gate, controls, v2)
 
 python scripts/validate_ubiquitin.py   # full CPU pipeline on the saved ubiquitin potential (~20 s)
 

@@ -17,6 +17,7 @@ specification is validated on measured structures (step 3).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Sequence
 
 import numpy as np
 
@@ -166,17 +167,32 @@ def minimize_energy(
     return coords, trace
 
 
+def _chain_bond_mask(length: int, chain_breaks: Sequence[int] | None) -> np.ndarray:
+    """Boolean mask of length ``length - 1``: True where (i, i+1) are covalently bonded."""
+    mask = np.ones(max(0, length - 1), dtype=bool)
+    if chain_breaks is not None:
+        for brk in chain_breaks:
+            b = int(brk)
+            if 1 <= b < length:
+                mask[b - 1] = False
+    return mask
+
+
 def chain_bond_gradient(
-    coords: np.ndarray, target: float = 3.8, weight: float = 10.0
+    coords: np.ndarray,
+    target: float = 3.8,
+    weight: float = 10.0,
+    chain_breaks: Sequence[int] | None = None,
 ) -> np.ndarray:
     """Analytic gradient of :func:`chain_bond_energy`."""
     coords = np.asarray(coords, dtype=np.float64)
     grad = np.zeros_like(coords)
     if coords.shape[0] < 2:
         return grad
+    mask = _chain_bond_mask(coords.shape[0], chain_breaks)
     diff = coords[1:] - coords[:-1]
     d = np.maximum(np.linalg.norm(diff, axis=-1), 1e-12)
-    coeff = 2.0 * weight * (d - target) / d
+    coeff = 2.0 * weight * (d - target) / d * mask
     contrib = coeff[:, None] * diff
     grad[1:] += contrib
     grad[:-1] -= contrib
@@ -192,10 +208,12 @@ def minimize_fast(
     chain_target: float = 3.8,
     optimizer: str = "adam",
     tol: float = 1e-7,
+    chain_breaks: Sequence[int] | None = None,
 ) -> tuple[np.ndarray, list[float]]:
     """Minimize with the analytic gradient (Adam or plain GD).
 
-    ``chain_weight > 0`` adds the harmonic chain-bond term. Returns
+    ``chain_weight > 0`` adds the harmonic chain-bond term (omitting bonds
+    across ``chain_breaks`` for multi-chain complexes). Returns
     (coords, total-energy trace) with the trace including the chain term
     when enabled. Stops early when the relative energy change per step
     falls below ``tol``.
@@ -207,13 +225,13 @@ def minimize_fast(
     def total(c: np.ndarray) -> float:
         e = energy.total_energy(c)
         if chain_weight > 0:
-            e += chain_bond_energy(c, chain_target, chain_weight)
+            e += chain_bond_energy(c, chain_target, chain_weight, chain_breaks=chain_breaks)
         return e
 
     def grad(c: np.ndarray) -> np.ndarray:
         g = energy.analytic_gradient(c)
         if chain_weight > 0:
-            g = g + chain_bond_gradient(c, chain_target, chain_weight)
+            g = g + chain_bond_gradient(c, chain_target, chain_weight, chain_breaks=chain_breaks)
         return g
 
     trace = [total(coords)]
@@ -236,16 +254,25 @@ def minimize_fast(
     return coords, trace
 
 
-def chain_bond_energy(coords: np.ndarray, target: float = 3.8, weight: float = 10.0) -> float:
+def chain_bond_energy(
+    coords: np.ndarray,
+    target: float = 3.8,
+    weight: float = 10.0,
+    chain_breaks: Sequence[int] | None = None,
+) -> float:
     """Harmonic penalty on sequential Cα–Cα distances (virtual bond ~3.8 Å).
 
     The distogram potential alone does not enforce chain connectivity under
     naive minimization (random-init seq distances drift to ~20 Å). This term
-    is the standard fix: E_chain = weight * sum_i (d_{i,i+1} - target)^2.
+    is the standard fix: E_chain = weight * sum_i (d_{i,i+1} - target)^2,
+    skipping indices in ``chain_breaks`` for multi-chain complexes.
     """
     coords = np.asarray(coords, dtype=np.float64)
+    if coords.shape[0] < 2:
+        return 0.0
+    mask = _chain_bond_mask(coords.shape[0], chain_breaks)
     d = np.linalg.norm(coords[1:] - coords[:-1], axis=-1)
-    return float(weight * np.sum((d - target) ** 2))
+    return float(weight * np.sum(((d - target) ** 2) * mask))
 
 
 def minimize_with_chain(
