@@ -32,10 +32,17 @@ from .geometry import (
     structure_summary,
 )
 from .operator import DistogramPotential
+from .simulator_v2 import (
+    DEFAULT_SAMPLING_STEPS,
+    V2Result,
+    sample_structure,
+    simulate_v2,
+)
 from .torch_energy import passes_trace_spec, torch_gradient, verify_torch_replay
 
 __all__ = [
     "__version__",
+    "DEFAULT_SAMPLING_STEPS",
     "DistogramPotential",
     "PairwiseEnergy",
     "apply_delta",
@@ -60,8 +67,11 @@ __all__ = [
     "rmsd",
     "sequential_distances",
     "shuffled_potential",
+    "simulate_v2",
+    "sample_structure",
     "structure_summary",
     "torch_gradient",
+    "V2Result",
     "verify_torch_replay",
 ]
 __version__ = "0.2.0"
