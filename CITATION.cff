@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "ESMFold2 Simulator (ESM-Sim): Zero-SGD Protein Simulator Extraction"
+message: "If you use this software or extracted distogram potentials, please cite it as below."
+type: software
+authors:
+  - family-names: Roost
+    given-names: Tyler
+repository-code: "https://github.com/TimeLordRaps/esmfold2-simulator"
+url: "https://huggingface.co/TimeLordRaps/esm-sim"
+license: Apache-2.0
+keywords:
+  - protein-folding
+  - esmfold2
+  - energy-landscape
+  - simulator-extraction
+  - program-as-weights

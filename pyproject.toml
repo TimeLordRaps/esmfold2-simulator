@@ -13,6 +13,7 @@ authors = [{ name = "Tyler Roost" }]
 dependencies = [
     "numpy",
     "torch",
+    "scipy",
 ]
 
 [project.optional-dependencies]
@@ -21,7 +22,13 @@ esm = [
     "transformers>=4.56",
     "safetensors",
 ]
-dev = ["pytest"]
+cert = [
+    "cvxpy",
+]
+dev = [
+    "pytest",
+    "cvxpy",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

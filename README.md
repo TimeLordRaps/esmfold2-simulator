@@ -4,6 +4,10 @@
 
 <p><strong>Zero-SGD simulator extraction for protein structure:</strong> read a dynamical operator out of a frozen structure-prediction checkpoint, compile it exactly, and simulate perturbations (mutations, ligand binding) as fixed-point responses — extending the foundation-model simulator-extraction approach of <a href="https://github.com/TimeLordRaps/cellgemma-plus">CellSim</a> (building on the broader Program-As-Weights / neural compilation paradigm of RASP, Tracr, and looped programmable transformers).</p>
 
+[![CI](https://github.com/TimeLordRaps/esmfold2-simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/TimeLordRaps/esmfold2-simulator/actions/workflows/ci.yml)
+[![Paper (PDF)](https://img.shields.io/badge/Paper%20(PDF)-ESM--Sim-2563eb?logo=readthedocs&logoColor=white)](paper/esm_sim.pdf)
+[![Hugging Face Model](https://img.shields.io/badge/HuggingFace-TimeLordRaps%2Fesm--sim-ffd21e?logo=huggingface&logoColor=black)](https://huggingface.co/TimeLordRaps/esm-sim)
+[![HF Space](https://img.shields.io/badge/Space-ESM--Sim%20v2%20Demo-0ea5e9?logo=huggingface&logoColor=white)](https://huggingface.co/spaces/TimeLordRaps/esm-sim-demo)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-10b981.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![Base model](https://img.shields.io/badge/Base%20model-biohub%2FESMFold2.1--Fast--Cutoff2025-2563eb)](https://huggingface.co/biohub/ESMFold2.1-Fast-Cutoff2025)
@@ -52,6 +56,21 @@ Candidate extracted objects, in order of increasing ambition:
 
 Claims follow the CellSim discipline: controls (above), explicit contamination discussion (the Cutoff2025 variant's June 2025 PDB cutoff makes post-cutoff structures a clean held-out test set — a genuine advantage over the CellGemma setting), and bounded regimes rather than blanket claims. The paper (`paper/esm_sim.pdf`) carries the full account.
 
+### ESM-Sim v2: Generative Sampler-as-Simulator & Fail-Closed Certification
+
+- **Sampler-as-simulator** (`src/esmfold2_simulator/simulator_v2.py`, [`SAMPLER_V2.md`](SAMPLER_V2.md)): extracts the model's own diffusion sampler (`fold()`) with a measured step-count knee at **12–16 steps** (`DEFAULT_SAMPLING_STEPS = 16`). On diagnostic targets, the sampler rescues search-class failures (**`10FS` TM `0.440 → 0.892`** at 16 steps) while leaving potential-class failures unchanged (`10AF` `0.235 → 0.245`), matching the energy-diagnostic taxonomy.
+- **Fail-closed certification** (`src/esmfold2_simulator/certificate.py`, [`CERTIFICATE.md`](CERTIFICATE.md)): wraps minimization and sampler proposals in rigorous lower bounds (LB0 pairwise, LB1 metric LP via HiGHS, LB2 Gram SDP via CLARABEL). Coordinates are returned only when the gap closes (`CERTIFIED`); otherwise output is `INDETERMINATE` with coordinates withheld.
+- **Test-time compute & conjoint cross-checks** ([`TTC_SCALING.md`](TTC_SCALING.md), [`CONJOINT_V2.md`](CONJOINT_V2.md)): sampler TTC saturates at the 12–16 step knee; MACE-MP energy coarsely separates native-like ubiquitin Cα from 3 Å decoys (~20 eV gap) as a coarse verifier.
+
+## Zero-SGD Simulator Extraction Family
+
+| Domain | Base Model | GitHub Repo | Hugging Face Model | Live Space |
+|---|---|---|---|---|
+| **Single-Cell GRN (CellSim / CellGemma+)** | `google/cellgemma-e4b` | [`cellgemma-plus`](https://github.com/TimeLordRaps/cellgemma-plus) | [`TimeLordRaps/cellsim`](https://huggingface.co/TimeLordRaps/cellsim) · [`cellgemma-plus`](https://huggingface.co/TimeLordRaps/cellgemma-plus) | [CellGemma+ Studio](https://huggingface.co/spaces/TimeLordRaps/cellgemma-plus) |
+| **Protein Structure (ESM-Sim)** | `biohub/ESMFold2.1-Cutoff2025` | [`esmfold2-simulator`](https://github.com/TimeLordRaps/esmfold2-simulator) | [`TimeLordRaps/esm-sim`](https://huggingface.co/TimeLordRaps/esm-sim) | [ESM-Sim v2 Demo](https://huggingface.co/spaces/TimeLordRaps/esm-sim-demo) |
+| **Materials (MACE-Materials-Sim)** | `mace_mp` (small) | [`mace-materials-sim`](https://github.com/TimeLordRaps/mace-materials-sim) | [`TimeLordRaps/mace-materials-sim`](https://huggingface.co/TimeLordRaps/mace-materials-sim) | [MACE EOS Explorer](https://huggingface.co/spaces/TimeLordRaps/mace-materials-sim-demo) |
+| **Human Connectome (Universal Brain Sim)** | `facebook/universal-brain-*` | [`universal-brain-sim`](https://github.com/TimeLordRaps/universal-brain-sim) | [`TimeLordRaps/universal-brain-sim`](https://huggingface.co/TimeLordRaps/universal-brain-sim) | [3D Connectome Lab](https://huggingface.co/spaces/TimeLordRaps/universal-brain-sim) |
+
 ## Relationship to CellSim
 
 [CellSim](https://github.com/TimeLordRaps/cellgemma-plus) extracts a regulatory operator from CellGemma's embeddings and compiles it into an exact simulator (K562 held-out full-profile Pearson +0.599 vs +0.239 mean-shift; target-excluded +0.167 PC1-signed). This project applies the same extraction → compilation → trace-gate → measured-validation pipeline to protein structure, where the "measured data" are experimental structures and mutation-effect assays.
@@ -60,7 +79,7 @@ Claims follow the CellSim discipline: controls (above), explicit contamination d
 
 ```bash
 pip install -e ".[dev]"        # CPU-only: spec, minimizer, trace gate, controls
-python -m pytest tests -q      # 48 tests, ~3 s
+python -m pytest tests -q      # 58 tests, ~7 s
 
 python scripts/validate_ubiquitin.py   # full CPU pipeline on the saved ubiquitin potential (~20 s)
 
